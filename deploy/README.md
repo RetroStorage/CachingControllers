@@ -1,6 +1,6 @@
 # Ready to use
 
-Our own programs for the Promise caching cards. **None has been tried on a real card yet.** They need our patched firmware on the card
+Our own programs for the Promise caching cards. **None has been tried on a real card yet.** They need our patched firmware ([Promise ROMs](../README.md#roms-to-burn)) on the card
 for drives over 8 GB, and the Windows driver doesn't work without it.
 
 | File | Use | MD5 |

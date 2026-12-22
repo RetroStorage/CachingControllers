@@ -1,4 +1,4 @@
-# Vendor ROMs and anything built from them
+# Vendor ROMs
 *.bin
 *.BIN
 *.FRM
@@ -15,9 +15,10 @@ Origonal/*
 *.MPD
 obj/
 Tekram/src/work/
-Tekram/ROM/
 86Box/tree/
 86Box/vms/*/
 *.log
-# Our own programs
+# Our own programs, and the patched ROMs
 !deploy/*
+!Build/*/*LBA*.BIN
+!Tekram/ROM/*.bin

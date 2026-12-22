@@ -18,11 +18,24 @@ driver for the Promise cards, and emulators that run the cards' real firmware.
 | [NOTES.md](NOTES.md), [PLAN.md](PLAN.md) | The first findings and the plan, from before the work started |
 | [deploy](deploy/README.md) | Our own programs, ready to use: the BIOS, its setup for DOS, and the Windows driver |
 
-## The ROMs aren't here
+## ROMs to burn
 
-The original ROMs belong to the card makers, and the patched ones contain their code, so neither is included. To make a patched ROM, dump
-your own chips, put the files in [`Origonal/`](Origonal/README.md), and build it. The MD5s of the originals and of the results are listed, so
-you can check both ends.
+Each card's README says which file goes in which chip, with its MD5. Read it before you burn anything.
+
+| Card | Files |
+|---|---|
+| Promise DC200 | [Build/DC200](Build/DC200/) |
+| Promise DC420 | [Build/DC420](Build/DC420/) |
+| Promise DC4030VL | [Build/DC4030VL](Build/DC4030VL/) |
+| Promise DC4030VL-1 | [Build/DC4030VL-1](Build/DC4030VL-1/) |
+| Promise DC4030VL-2 | [Build/DC4030VL-2](Build/DC4030VL-2/) |
+| Promise EIDE4030Plus | [Build/FW46](Build/FW46/) |
+| Tekram DC-600C, DC-600CF, DC-600CD, DC-680C, DC-680CD, DC-680T; BusLogic BT-410A, BT-410CD, BT-510A, BT-510CD | [Tekram/ROM](Tekram/ROM/), see [Tekram](Tekram/README.md) |
+
+The Promise files marked "32K image" are for the emulator, not for a chip.
+
+The card makers' original ROMs aren't included. You only need them to rebuild the patched ones: dump your own chips and put the files in
+[`Origonal/`](Origonal/README.md).
 
 ## Building
 
@@ -45,3 +58,5 @@ CC0 1.0: public domain. See [LICENSE](LICENSE). Two parts are GPL version 2 or l
 
 - **`BIOS/`** and the programs built from it, `PCBIOS` and `CACHESET.COM` in `deploy/`
 - **`86Box/device/`**, which is part of 86Box
+
+The patched ROMs in `Build/` and `Tekram/ROM/` still contain the card makers' code, which isn't ours to license. Only our changes are CC0.
