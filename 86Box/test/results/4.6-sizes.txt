@@ -1,0 +1,105 @@
+=== ../re/fw46.bin, 400 MB
+IDENTIFY drive 0: PCTEST DRIVE 0           CHS 812/16/63, LBA yes, 819200 sectors
+  write-back (Turbo)   CHS 20h/30h      pass: PC read 3803 / wrote 2972 sectors; drive read 1264 / wrote 2730, 0 drive errors
+  write-back (Turbo)   LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1227 / wrote 2834, 0 drive errors
+  write-back (Turbo)   Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1227 / wrote 2818, 0 drive errors
+  write-through (Fast) CHS 20h/30h      pass: PC read 3803 / wrote 2972 sectors; drive read 1264 / wrote 2972, 0 drive errors
+  write-through (Fast) LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1227 / wrote 3095, 0 drive errors
+  write-through (Fast) Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1227 / wrote 3095, 0 drive errors
+  cache off            CHS 20h/30h      pass: PC read 3803 / wrote 2972 sectors; drive read 3803 / wrote 2972, 0 drive errors
+        ... 1052 wrong and 960 stray sectors in all
+  cache off            Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 3603 / wrote 3095, 0 drive errors
+Result: FAILED (91 errors)
+=== ../../Build/FW46/FW 4.6 LBA (32K image).BIN, 400 MB
+IDENTIFY drive 0: PCTEST DRIVE 0           CHS 812/16/63, LBA yes, 819200 sectors
+  write-back (Turbo)   CHS 20h/30h      pass: PC read 3803 / wrote 2972 sectors; drive read 1264 / wrote 2730, 0 drive errors
+  write-back (Turbo)   LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1227 / wrote 2834, 0 drive errors
+  write-back (Turbo)   Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1227 / wrote 2818, 0 drive errors
+  write-through (Fast) CHS 20h/30h      pass: PC read 3803 / wrote 2972 sectors; drive read 1264 / wrote 2972, 0 drive errors
+  write-through (Fast) LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1227 / wrote 3095, 0 drive errors
+  write-through (Fast) Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1227 / wrote 3095, 0 drive errors
+  cache off            CHS 20h/30h      pass: PC read 3803 / wrote 2972 sectors; drive read 3803 / wrote 2972, 0 drive errors
+  cache off            Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 3603 / wrote 3095, 0 drive errors
+Result: FAILED (95 errors)
+=== ../re/fw46.bin, 4000 MB
+IDENTIFY drive 0: PCTEST DRIVE 0           CHS 8126/16/63, LBA yes, 8192000 sectors
+  write-back (Turbo)   CHS 20h/30h      pass: PC read 3603 / wrote 2880 sectors; drive read 1496 / wrote 2711, 0 drive errors
+  write-back (Turbo)   LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1503 / wrote 2918, 0 drive errors
+  write-back (Turbo)   Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1503 / wrote 2908, 0 drive errors
+  write-through (Fast) CHS 20h/30h      pass: PC read 3603 / wrote 2880 sectors; drive read 1496 / wrote 2880, 0 drive errors
+  write-through (Fast) LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1503 / wrote 3095, 0 drive errors
+  write-through (Fast) Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1503 / wrote 3095, 0 drive errors
+        ... 440 wrong and 440 stray sectors in all
+        ... 1182 wrong and 874 stray sectors in all
+  cache off            Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 3603 / wrote 3095, 0 drive errors
+Result: FAILED (198 errors)
+=== ../../Build/FW46/FW 4.6 LBA (32K image).BIN, 4000 MB
+IDENTIFY drive 0: PCTEST DRIVE 0           CHS 8126/16/63, LBA yes, 8192000 sectors
+  write-back (Turbo)   CHS 20h/30h      pass: PC read 3603 / wrote 2880 sectors; drive read 1496 / wrote 2711, 0 drive errors
+  write-back (Turbo)   LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1503 / wrote 2918, 0 drive errors
+  write-back (Turbo)   Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1503 / wrote 2908, 0 drive errors
+  write-through (Fast) CHS 20h/30h      pass: PC read 3603 / wrote 2880 sectors; drive read 1496 / wrote 2880, 0 drive errors
+  write-through (Fast) LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1503 / wrote 3095, 0 drive errors
+  write-through (Fast) Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1503 / wrote 3095, 0 drive errors
+        ... 440 wrong and 440 stray sectors in all
+  cache off            Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 3603 / wrote 3095, 0 drive errors
+Result: FAILED (194 errors)
+=== ../re/fw46.bin, 9000 MB
+IDENTIFY drive 0: PCTEST DRIVE 0           CHS 16383/16/63, LBA yes, 18432000 sectors
+  write-back (Turbo)   CHS 20h/30h      pass: PC read 2614 / wrote 1444 sectors; drive read 1423 / wrote 1279, 0 drive errors
+        ... 448 wrong and 448 stray sectors in all
+        ... 448 wrong and 448 stray sectors in all
+  write-through (Fast) CHS 20h/30h      pass: PC read 2614 / wrote 1444 sectors; drive read 1423 / wrote 1444, 0 drive errors
+        ... 448 wrong and 448 stray sectors in all
+        ... 448 wrong and 448 stray sectors in all
+        ... 113 wrong and 113 stray sectors in all
+        ... 1757 wrong and 1259 stray sectors in all
+  cache off            Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 3603 / wrote 3095, 0 drive errors
+Result: FAILED (436 errors)
+=== ../../Build/FW46/FW 4.6 LBA (32K image).BIN, 9000 MB
+IDENTIFY drive 0: PCTEST DRIVE 0           CHS 16383/16/63, LBA yes, 18432000 sectors
+  write-back (Turbo)   CHS 20h/30h      pass: PC read 2614 / wrote 1444 sectors; drive read 1423 / wrote 1279, 0 drive errors
+  write-back (Turbo)   LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1824 / wrote 2957, 0 drive errors
+  write-back (Turbo)   Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1824 / wrote 2957, 0 drive errors
+  write-through (Fast) CHS 20h/30h      pass: PC read 2614 / wrote 1444 sectors; drive read 1423 / wrote 1444, 0 drive errors
+  write-through (Fast) LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1824 / wrote 3095, 0 drive errors
+  write-through (Fast) Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1824 / wrote 3095, 0 drive errors
+        ... 113 wrong and 113 stray sectors in all
+  cache off            Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 3603 / wrote 3095, 0 drive errors
+Result: FAILED (170 errors)
+=== ../re/fw46.bin, 20000 MB
+IDENTIFY drive 0: PCTEST DRIVE 0           CHS 16383/16/63, LBA yes, 40960000 sectors
+  write-back (Turbo)   CHS 20h/30h      pass: PC read 1781 / wrote 1303 sectors; drive read 1028 / wrote 1276, 0 drive errors
+[15018.103 ms] CARD CPU STOPPED: divide error at F800:4691 (from 4691) AX=0000 BX=0001 CX=0000 DX=0000 SI=1452 DI=0000 BP=0000 SP=00F8 DS=0030 ES=1161 | pend 000 blocked 
+        divide error at F800:4691 (from 4691) AX=0000 BX=0001 CX=0000 DX=0000 SI=1452 DI=0000 BP=0000 SP=00F8 DS=0030 ES=1161 | pend 084 blocked 0 svc 0 hstat 80 host 80 
+  card: divide error at F800:4691 (from 4691) AX=0000 BX=0001 CX=0000 DX=0000 SI=1452 DI=0000 BP=0000 SP=00F8 DS=0030 ES=1161 | pend 084 blocked 0 svc 0 hstat 80 host 80 
+Result: FAILED (card CPU stopped)
+=== ../../Build/FW46/FW 4.6 LBA (32K image).BIN, 20000 MB
+IDENTIFY drive 0: PCTEST DRIVE 0           CHS 16383/16/63, LBA yes, 40960000 sectors
+  write-back (Turbo)   CHS 20h/30h      pass: PC read 1781 / wrote 1303 sectors; drive read 1028 / wrote 1276, 0 drive errors
+  write-back (Turbo)   LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1898 / wrote 3021, 0 drive errors
+  write-back (Turbo)   Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1898 / wrote 3003, 0 drive errors
+  write-through (Fast) CHS 20h/30h      pass: PC read 1781 / wrote 1303 sectors; drive read 1028 / wrote 1303, 0 drive errors
+  write-through (Fast) LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 1898 / wrote 3095, 0 drive errors
+  write-through (Fast) Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 1898 / wrote 3095, 0 drive errors
+        ... 182 wrong and 182 stray sectors in all
+  cache off            Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 3603 / wrote 3095, 0 drive errors
+Result: FAILED (175 errors)
+=== ../re/fw46.bin, 131071 MB
+IDENTIFY drive 0: PCTEST DRIVE 0           CHS 16383/16/63, LBA yes, 268433408 sectors
+  write-back (Turbo)   CHS 20h/30h      pass: PC read 1619 / wrote 931 sectors; drive read 979 / wrote 889, 0 drive errors
+[12648.090 ms] CARD CPU STOPPED: divide error at F800:4691 (from 4691) AX=0000 BX=0001 CX=0000 DX=0000 SI=1452 DI=0000 BP=0000 SP=00F8 DS=0030 ES=115E | pend 000 blocked 
+        divide error at F800:4691 (from 4691) AX=0000 BX=0001 CX=0000 DX=0000 SI=1452 DI=0000 BP=0000 SP=00F8 DS=0030 ES=115E | pend 084 blocked 0 svc 0 hstat 80 host 80 
+  card: divide error at F800:4691 (from 4691) AX=0000 BX=0001 CX=0000 DX=0000 SI=1452 DI=0000 BP=0000 SP=00F8 DS=0030 ES=115E | pend 084 blocked 0 svc 0 hstat 80 host 80 
+Result: FAILED (card CPU stopped)
+=== ../../Build/FW46/FW 4.6 LBA (32K image).BIN, 131071 MB
+IDENTIFY drive 0: PCTEST DRIVE 0           CHS 16383/16/63, LBA yes, 268433408 sectors
+  write-back (Turbo)   CHS 20h/30h      pass: PC read 1619 / wrote 931 sectors; drive read 979 / wrote 889, 0 drive errors
+  write-back (Turbo)   LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 2231 / wrote 2978, 0 drive errors
+  write-back (Turbo)   Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 2229 / wrote 2978, 0 drive errors
+  write-through (Fast) CHS 20h/30h      pass: PC read 1619 / wrote 931 sectors; drive read 979 / wrote 931, 0 drive errors
+  write-through (Fast) LBA 20h/30h      pass: PC read 3603 / wrote 3095 sectors; drive read 2231 / wrote 3095, 0 drive errors
+  write-through (Fast) Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 2229 / wrote 3095, 0 drive errors
+        ... 110 wrong and 110 stray sectors in all
+  cache off            Promise F2h/F3h  pass: PC read 3603 / wrote 3095 sectors; drive read 3603 / wrote 3095, 0 drive errors
+Result: FAILED (173 errors)

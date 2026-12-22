@@ -1,0 +1,6 @@
+original fw23 400 MB mode 1 CHS+F2h: Result: passed (0 errors)
+original fw23 400 MB mode 2 CHS+F2h: Result: passed (0 errors)
+original fw23 400 MB mode 3 CHS+F2h: Result: passed (0 errors)
+original fw12 400 MB mode 1 CHS+F2h: Result: FAILED (card stopped answering)
+original fw12 400 MB mode 2 CHS+F2h: Result: FAILED (card stopped answering)
+original fw12 400 MB mode 3 CHS+F2h: Result: passed (0 errors)

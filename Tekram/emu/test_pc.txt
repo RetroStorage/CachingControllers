@@ -1,0 +1,10 @@
+-s 400 ../src/work/DC600CF/DC600CF.bin
+-3 -s 131072 ../src/work/DC600CF/DC600CF.bin
+-3 -s 4100,8000,0,131072 -a -x 3 ../src/work/DC600CF/DC600CF.bin
+-s 131072,131072,131072,131072 -a -x 8 ../src/work/DC600CF/DC600CF.bin
+-s 131072 -x 4 ../src/work/DC600C/DC600C.bin
+-3 -s 400,40000 -x 5 ../src/work/DC600C/DC600C.bin
+-k 1 -s 131072,2000,60000,400 -a ../src/work/DC680CD/DC680CD.bin
+-k 1 -3 -s 131072 -n 1200 -x 6 ../src/work/DC680CD/DC680CD.bin
+-m 2 -s 131072 ../src/work/DC600CF/DC600CF.bin
+-m 1 -s 131072 ../src/work/DC600CF/DC600CF.bin

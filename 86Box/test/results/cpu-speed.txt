@@ -1,0 +1,180 @@
+12 MHz fw23 size 400 cache 2048 seed 1: Result: passed (0 errors)
+12 MHz fw23 size 400 cache 2048 seed 2: Result: passed (0 errors)
+12 MHz fw23 size 400 cache 2048 seed 3: Result: passed (0 errors)
+12 MHz fw23 size 400 cache 512 seed 1: Result: passed (0 errors)
+12 MHz fw23 size 400 cache 512 seed 2: Result: passed (0 errors)
+12 MHz fw23 size 400 cache 512 seed 3: Result: passed (0 errors)
+12 MHz fw23lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+12 MHz fw23lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+12 MHz fw23lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+12 MHz fw23lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+12 MHz fw23lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+12 MHz fw23lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+12 MHz fw450 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+12 MHz fw450 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+12 MHz fw450 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+12 MHz fw450 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+12 MHz fw450 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+12 MHz fw450 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+12 MHz fw46 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+12 MHz fw46 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+12 MHz fw46 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+12 MHz fw46 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+12 MHz fw46 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+12 MHz fw46 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+12 MHz fw46lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+12 MHz fw46lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+12 MHz fw46lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+12 MHz fw46lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+12 MHz fw46lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+12 MHz fw46lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+16 MHz fw23 size 400 cache 2048 seed 1: Result: passed (0 errors)
+16 MHz fw23 size 400 cache 2048 seed 2: Result: passed (0 errors)
+16 MHz fw23 size 400 cache 2048 seed 3: Result: passed (0 errors)
+16 MHz fw23 size 400 cache 512 seed 1: Result: passed (0 errors)
+16 MHz fw23 size 400 cache 512 seed 2: Result: passed (0 errors)
+16 MHz fw23 size 400 cache 512 seed 3: Result: passed (0 errors)
+16 MHz fw23lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+16 MHz fw23lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+16 MHz fw23lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+16 MHz fw23lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+16 MHz fw23lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+16 MHz fw23lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+16 MHz fw450 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+16 MHz fw450 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+16 MHz fw450 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+16 MHz fw450 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+16 MHz fw450 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+16 MHz fw450 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+16 MHz fw46 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+16 MHz fw46 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+16 MHz fw46 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+16 MHz fw46 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+16 MHz fw46 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+16 MHz fw46 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+16 MHz fw46lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+16 MHz fw46lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+16 MHz fw46lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+16 MHz fw46lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+16 MHz fw46lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+16 MHz fw46lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+20 MHz fw23 size 400 cache 2048 seed 1: Result: passed (0 errors)
+20 MHz fw23 size 400 cache 2048 seed 2: Result: passed (0 errors)
+20 MHz fw23 size 400 cache 2048 seed 3: Result: passed (0 errors)
+20 MHz fw23 size 400 cache 512 seed 1: Result: passed (0 errors)
+20 MHz fw23 size 400 cache 512 seed 2: Result: passed (0 errors)
+20 MHz fw23 size 400 cache 512 seed 3: Result: passed (0 errors)
+20 MHz fw23lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+20 MHz fw23lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+20 MHz fw23lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+20 MHz fw23lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+20 MHz fw23lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+20 MHz fw23lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+20 MHz fw450 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+20 MHz fw450 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+20 MHz fw450 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+20 MHz fw450 size 400 cache 512 seed 1:   FAIL: timeout: interrupt after a written sector
+20 MHz fw450 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+20 MHz fw450 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+20 MHz fw46 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+20 MHz fw46 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+20 MHz fw46 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+20 MHz fw46 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+20 MHz fw46 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+20 MHz fw46 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+20 MHz fw46lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+20 MHz fw46lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+20 MHz fw46lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+20 MHz fw46lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+20 MHz fw46lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+20 MHz fw46lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+24 MHz fw23 size 400 cache 2048 seed 1: Result: passed (0 errors)
+24 MHz fw23 size 400 cache 2048 seed 2: Result: passed (0 errors)
+24 MHz fw23 size 400 cache 2048 seed 3: Result: passed (0 errors)
+24 MHz fw23 size 400 cache 512 seed 1: Result: passed (0 errors)
+24 MHz fw23 size 400 cache 512 seed 2: Result: passed (0 errors)
+24 MHz fw23 size 400 cache 512 seed 3: Result: passed (0 errors)
+24 MHz fw23lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+24 MHz fw23lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+24 MHz fw23lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+24 MHz fw23lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+24 MHz fw23lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+24 MHz fw23lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+24 MHz fw450 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+24 MHz fw450 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+24 MHz fw450 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+24 MHz fw450 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+24 MHz fw450 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+24 MHz fw450 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+24 MHz fw46 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+24 MHz fw46 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+24 MHz fw46 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+24 MHz fw46 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+24 MHz fw46 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+24 MHz fw46 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+24 MHz fw46lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+24 MHz fw46lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+24 MHz fw46lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+24 MHz fw46lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+24 MHz fw46lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+24 MHz fw46lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+32 MHz fw23 size 400 cache 2048 seed 1: Result: passed (0 errors)
+32 MHz fw23 size 400 cache 2048 seed 2: Result: passed (0 errors)
+32 MHz fw23 size 400 cache 2048 seed 3: Result: passed (0 errors)
+32 MHz fw23 size 400 cache 512 seed 1: Result: passed (0 errors)
+32 MHz fw23 size 400 cache 512 seed 2: Result: passed (0 errors)
+32 MHz fw23 size 400 cache 512 seed 3: Result: passed (0 errors)
+32 MHz fw23lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+32 MHz fw23lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+32 MHz fw23lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+32 MHz fw23lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+32 MHz fw23lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+32 MHz fw23lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+32 MHz fw450 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+32 MHz fw450 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+32 MHz fw450 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+32 MHz fw450 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+32 MHz fw450 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+32 MHz fw450 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+32 MHz fw46 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+32 MHz fw46 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+32 MHz fw46 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+32 MHz fw46 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+32 MHz fw46 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+32 MHz fw46 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+32 MHz fw46lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+32 MHz fw46lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+32 MHz fw46lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+32 MHz fw46lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+32 MHz fw46lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+32 MHz fw46lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+40 MHz fw23 size 400 cache 2048 seed 1: Result: passed (0 errors)
+40 MHz fw23 size 400 cache 2048 seed 2: Result: passed (0 errors)
+40 MHz fw23 size 400 cache 2048 seed 3: Result: passed (0 errors)
+40 MHz fw23 size 400 cache 512 seed 1: Result: passed (0 errors)
+40 MHz fw23 size 400 cache 512 seed 2: Result: passed (0 errors)
+40 MHz fw23 size 400 cache 512 seed 3: Result: passed (0 errors)
+40 MHz fw23lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+40 MHz fw23lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+40 MHz fw23lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+40 MHz fw23lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+40 MHz fw23lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+40 MHz fw23lba size 20000 cache 512 seed 3: Result: passed (0 errors)
+40 MHz fw450 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+40 MHz fw450 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+40 MHz fw450 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+40 MHz fw450 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+40 MHz fw450 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+40 MHz fw450 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+40 MHz fw46 size 400 cache 2048 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+40 MHz fw46 size 400 cache 2048 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+40 MHz fw46 size 400 cache 2048 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+40 MHz fw46 size 400 cache 512 seed 1:   FAIL: LBA 20h/30h drive 0 sector 815388 (1 of 6): got 0004711C D0000000, wanted 000C711C D0000000
+40 MHz fw46 size 400 cache 512 seed 2:   FAIL: LBA 20h/30h drive 0 sector 524303 (1 of 11): got 0000000F D0000000, wanted 0008000F D0000000
+40 MHz fw46 size 400 cache 512 seed 3:   FAIL: LBA 20h/30h drive 0 sector 815196 (1 of 16): got 0004705C D0000000, wanted 000C705C D0000000
+40 MHz fw46lba size 20000 cache 2048 seed 1: Result: passed (0 errors)
+40 MHz fw46lba size 20000 cache 2048 seed 2: Result: passed (0 errors)
+40 MHz fw46lba size 20000 cache 2048 seed 3: Result: passed (0 errors)
+40 MHz fw46lba size 20000 cache 512 seed 1: Result: passed (0 errors)
+40 MHz fw46lba size 20000 cache 512 seed 2: Result: passed (0 errors)
+40 MHz fw46lba size 20000 cache 512 seed 3: Result: passed (0 errors)

@@ -1,0 +1,54 @@
+; Windows 95/98 driver for the Promise caching IDE cards
+; DC200, DC420, DC4030VL, DC4030VL-1, DC4030VL-2, EIDE4030Plus
+
+[Version]
+Signature="$CHICAGO$"
+Class=hdc
+Provider=%P%
+
+[Manufacturer]
+%M%=PCache
+
+[PCache]
+%PCache.Desc%=PCache.Install,*PNP0600
+
+[PCache.Install]
+LogConfig=IDE1,IDE2
+CopyFiles=PCache.Copy
+AddReg=PCache.Reg
+
+[IDE1]
+ConfigPriority=HARDRECONFIG
+IOConfig=1f0-1f7(3ff::)
+IOConfig=3f6-3f6(3ff::)
+IRQConfig=14
+
+[IDE2]
+ConfigPriority=HARDRECONFIG
+IOConfig=170-177(3ff::)
+IOConfig=376-376(3ff::)
+IRQConfig=15
+
+[PCache.Reg]
+HKR,,DriverDesc,,%PCache.Desc%
+HKR,,DevLoader,,*IOS
+HKR,,PortDriver,,pcache.mpd
+
+[PCache.Copy]
+pcache.mpd
+
+[DestinationDirs]
+DefaultDestDir=12
+PCache.Copy=12
+
+[SourceDisksNames]
+1=%Disk%,,0
+
+[SourceDisksFiles]
+pcache.mpd=1
+
+[Strings]
+P="LBA Caching project"
+M="Promise caching IDE cards"
+PCache.Desc="Promise caching IDE controller (128 GB driver)"
+Disk="Promise caching IDE driver disk"

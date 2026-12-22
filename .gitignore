@@ -1,0 +1,23 @@
+# Vendor ROMs and anything built from them
+*.bin
+*.BIN
+*.FRM
+Origonal/*
+!Origonal/README.md
+# Build output
+*.exe
+*.EXE
+*.obj
+*.lst
+*.raw
+*.map
+*.COM
+*.MPD
+obj/
+Tekram/src/work/
+Tekram/ROM/
+86Box/tree/
+86Box/vms/*/
+*.log
+# Our own programs
+!deploy/*

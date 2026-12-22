@@ -1,0 +1,67 @@
+# DC420 firmware 1.3 LBA: test build
+
+**Use only the chips with these MD5s.** Every build before 2026-12-21 can hang the card on a cached write
+across a multiple of 8 GB. The build with E chip MD5 `e4f55d25...` doesn't, but a Windows driver can hang with it when it
+reads above 8 GB. This one fixes both (items 4 and 9 in `..\..\FW46_CHANGES.md`). DOS and the new BIOS work with either.
+
+Since 2026-12-22 the cache also keeps data that is read again (item 10 there). The last build of 2026-12-21 lacks that, but is
+otherwise the same.
+
+All six patched firmwares were tested in the emulated card after that change:
+
+- 60 of 60 general runs, up to 128 GB, and 36 of 36 runs with a fast PC.
+- 12 of 12 runs of our Windows driver's code.
+- **Known limit:** with a slow card CPU (12 MHz) and a PC faster than any real one, 3 of 32 runs hang or return wrong data. It was
+  4 of 32 without the change, so the fault is older. The cause isn't known.
+
+The other test counts below are from earlier builds.
+Byte 43h of the image is now `L`, which tells the new BIOS (`..\..\BIOS`) that the card is patched.
+
+LBA28, up to 128 GB. **It passes in the emulated card, and hasn't been tried on a real card.**
+Built by `perl build_fw.pl "..\Origonal\dc420roms\DC420 Firmware E.BIN" "..\Origonal\dc420roms\DC420 Firmware O.BIN" DC420\dc420_13.asm "DC420\DC420 FW 1.3 LBA"`.
+
+| File | Use | MD5 |
+|---|---|---|
+| `DC420 FW 1.3 LBA E (27C256).BIN` | even chip, 32 KB like the original | bc1d073093f926f53e8910ba27ab2556 |
+| `DC420 FW 1.3 LBA O (27C256).BIN` | odd chip, 32 KB like the original | 363dc7f89690e6db1a76f277f824ae72 |
+| `DC420 FW 1.3 LBA E (27C128).BIN` | the same code, 16 KB | 6d1aa7d3309c740a4e5f2a78a798bdf5 |
+| `DC420 FW 1.3 LBA O (27C128).BIN` | the same code, 16 KB | c49aae0d9299a387f374e3da0c4a6047 |
+
+Burn the 27C256 pair and keep the original chips. **The version still reads 1.3**, so label the new ones.
+
+## What changed
+
+The original 1.3 already takes LBA commands, but its cache only handles the first 8 GB. This is the same
+patch as firmware 4.6 LBA (see `..\..\FW46_CHANGES.md`), moved to the DC420's addresses:
+
+- The cache keeps the full 28-bit address, so data 8 GB apart no longer collides.
+- The card's own reads and delayed writes use LBA above 8.4 GB.
+- The Promise `F2h`/`F3h` commands accept 28-bit addresses.
+- With the cache off, LBA works above 256 MB and CHS above cylinder 2047.
+- The four Promise bugs are fixed (items 4 to 7): the 128 MB write hang, the cache lists, the flush
+  running past its table, and the previous command's data on a fast PC.
+
+858 bytes changed in 77 places. Every replaced byte was checked against the original first.
+
+## Tests in the emulated card
+
+The emulator runs this firmware unmodified, but it models the DC4030VL family, not the DC420's own board.
+
+- 81 of 81 general runs: disks from 400 MB to 128 GB, 1 and 2 drives, 512 KB to 16 MB of cache, all three
+  cache modes, and CHS, LBA and `F2h`/`F3h` commands.
+- 24 of 24 runs with a very fast PC (5 to 50 us between sectors).
+- 36 of 36 writes across a 128 MB boundary. The original 1.3 passes 12 of 36.
+- 8 of 8 verify commands.
+
+**Not covered:** real timing, the card's own logic, format commands, and the read-ahead cancel code.
+
+## What to test on the card, in order
+
+The DC420 has no BIOS, so the motherboard BIOS or the operating system has to do the LBA. Use a drive you can erase.
+
+1. **Drive under 8 GB.** Boot, then copy and compare a large set of files with the cache on.
+2. **LBA operating system** (Linux, NT, or Windows 9x with 32-bit disk access). Write and compare files above
+   256 MB on the disk. If you can turn the cache off, do it again that way.
+3. **Drive over 8.4 GB, same kind of OS, cache on.** Write a pattern over the whole disk, then read it back
+   and compare.
+4. **Step 3 again,** but shut down cleanly and reboot between writing and reading.

@@ -1,0 +1,3 @@
+fw46 512 KB, CHS, write-through, seeds 13-52: 40 of 40 pass
+fw46lba4 512 KB, CHS, write-through, seeds 13-52: 40 of 40 pass
+fw450 512 KB, CHS, write-through, seeds 13-52: 40 of 40 pass

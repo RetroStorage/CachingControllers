@@ -1,0 +1,13 @@
+option quiet
+format windows nt
+runtime native=3.50
+option osversion=3.51
+option nodefaultlibs
+option start='_DriverEntry@8'
+option offset=0x10000
+option objalign=32
+option alignment=32
+option map=obj\pcache.map
+name PCACHE.MPD
+file obj\pcache.obj
+library C:\WATCOM\lib386\nt\ddk\scsiport.lib
