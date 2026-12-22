@@ -4,7 +4,7 @@ The study and emulation of caching IDE controllers from the 1990s: ISA, VL-bus a
 cache memory. It has a list of the cards, patches that take their firmware to 128 GB drives (28-bit LBA), a new BIOS and Windows
 driver for the Promise cards, and emulators that run the cards' real firmware.
 
-**None of the new code has run on a real card yet.** Everything was tested in the emulators. Keep your original chips, and back up first.
+**None of the new code has run on a real card yet.** It was tested in the emulators, except the DC-680T's firmware, which has never run at all. Keep your original chips, and back up first.
 
 | Part | What it is |
 |---|---|
