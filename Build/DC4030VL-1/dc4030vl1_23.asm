@@ -74,6 +74,10 @@ section .text start=0
         PADTO 0045h
 %endif
 
+;---------------------------------------------------------------- main loop: read ahead (ahead.inc)
+;@expect 021C E5 0C 8B 1E 70 03
+        CALLAT 021Ch, raidle, 6
+
 ;---------------------------------------------------------------- dirty-band scan
 ;@expect 03D3 26 3B 45 0C
         CALLAT 03D3h, cmpband, 4
@@ -172,6 +176,10 @@ section .text start=0
         jmp near alloc
         PADTO 2158h
 
+;---------------------------------------------------------------- cache set-up (ahead.inc)
+;@expect 21EB B9 00 40 8C D8 8E C0
+        CALLAT 21EBh, rainit, 3
+
 ;---------------------------------------------------------------- mark dirty
 ;@expect 25ED 26 8A 5D 0D
         CALLAT 25EDh, drvtag, 4
@@ -236,7 +244,7 @@ section .text start=0
 
 ;---------------------------------------------------------------- F2h, cache on: build tag
 ;@expect 51CA 8A 74 01
-        CALLAT 51CAh, tagC, 3   ; dh = drive/head register here
+        CALLAT 51CAh, tagR, 3   ; dh = drive/head register here
 
 ;---------------------------------------------------------------- F2h, sector in the cache (touch.inc)
 ;@expect 524D 8C 44 04 26 8B 05
@@ -341,7 +349,7 @@ section .text start=0
 ;---------------------------------------------------------------- 2xh read, cache on: address
 ;@expect 599A 8A 5C 01 32 FF 8A 8F 9E 14 FE C9 32 ED D1 E3 8B 9F B6 A5 8A 44 06 32 E4 F7 E1 8B C8 8B 44 04 F7 E3 03 C8 83 D2 00 32 FF 8A 5C 03 FE CB 03 CB 83 D2 00 8A 74 01
         COPYTO 599Ah
-        call tagS
+        call tagQ
         JPADTO 59CFh
 
 ;---------------------------------------------------------------- 2xh, first sector in the cache (touch.inc)
@@ -465,6 +473,14 @@ tagS:   call tag0
         add cx, bx
         adc dx, byte 0
 .r:     ret
+
+; The same for a read, and note it for the read-ahead.
+tagQ:   call tagS
+        jmp ranote
+
+; The same for a read, and note it for the read-ahead.
+tagR:   call tagC
+        jmp ranote
 
 ; Format: also sets [390h] = sectors per track.
 tagF:   mov bl, [si+1]
@@ -646,6 +662,33 @@ A_LIST    equ 14D4h
 A_MOVE    equ 237Fh
 A_ALLOC   equ 2154h
 %include "../touch.inc"
+
+; used by ahead.inc
+RA_RAM    equ 1558h             ; 26 bytes the originals don't use
+RA_STATE  equ 0370h             ; main loop state
+RA_HOST   equ 036Eh             ; what the PC side is doing
+RA_DIR    equ 13EFh             ; which way the PC side's data goes
+RA_EV     equ 035Dh             ; events
+RA_MODE   equ 1556h             ; cache mode, 3 = off
+RA_CMD    equ 13E3h             ; running drive command
+RA_BLK    equ 141Ah             ; the two command blocks
+RA_BLK2   equ 1436h
+RA_HASH   equ 15B6h
+RA_RES    equ 14FCh             ; list of buffers set aside for arriving data
+RA_SPARE  equ 1506h             ; how many
+RA_NEED   equ 1508h             ; how many are promised
+RA_KEEP   equ 0336h             ; how many extra to keep
+RA_CLEAN  equ 1530h             ; writes wait when fewer buffers are clean
+RA_CHAN   equ 13E9h             ; selected drive channel
+RA_RETRY  equ 44D4h
+RA_HOSTEV equ 4CC0h
+RA_RESET  equ 402Ch
+RA_RESET2 equ 4104h
+RA_XFER   equ 43E5h
+RA_UNLINK equ 22EBh
+RA_INSERT equ 277Eh
+RA_APPEND equ 245Dh
+%include "../ahead.inc"
 
         times 7C00h-($-$$) db 0 ; (negative = stubs overflow the free area)
 %assign POS 7C00h

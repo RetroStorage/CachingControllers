@@ -57,7 +57,8 @@ for my $t (@want) {
     $e{F_MAIN} = $$ab[5] eq "\xe9" ? $ends : die "$t: main\n";
     @e{qw(O_C20 O_C30 O_C40 O_CC0 O_CC1 O_FMT)} = map { $cmd->($_) } 0x20, 0x30, 0x40, 0xC0, 0xC1, 0xA6;
     my $ec = $cmd->(0xEC);
-    my ($es) = grep { $$_[0] > $ec && $$_[0] < $ec + 0x60 } $find->('IDENTIFY text', qr/\xbe(..)/, undef); $e{O_ECTEXT} = $v->($$es[2]);
+    my @es = grep { $$_[0] > $ec && $$_[0] < $ec + 0x60 && substr($orig, $v->($$_[2]), 84) =~ /\bIDE\b/ } $find->('IDENTIFY text', qr/\xbe(..)/, undef);
+    die "$t: IDENTIFY text\n" unless @es == 1; $e{O_ECTEXT} = $v->($es[0][2]);
     my ($ed) = $find->('IDENTIFY data', qr/\xc7\x06(..)\x4a\x44/, 1); $e{R_DATA} = $v->($$ed[2]);
     my $ctl = quotemeta w16($e{R_CTL});
     my ($et) = grep { $$_[0] > $ec && $$_[0] < $ec + 0xC0 } $find->('IDENTIFY end', qr/\xc6\x06$ctl\x3e\x32\xc0\xe8/, undef); $e{O_ECTAIL} = $$et[0];
@@ -114,6 +115,15 @@ for my $t (@want) {
     # Eviction: the elevator could pick the line just read as the one to reuse, which linked
     # the line to itself and gave the PC the wrong data. Keep it, as the line at V_KEEP is kept.
     $call->($$vic[0] + 4, 4, $r{keepchk});
+    # Commands that need a buffer used the first pages of the cache memory (V_BUF). After the first
+    # write to a new line those belong to a cached line, and IDENTIFY (and the setup's A8h, AAh, ADh,
+    # AEh, B2h, B3h) overwrote its data. Use the spare line, as 2.02 for the DC-680T does. B0h (the
+    # ROM image, 80 pages, before the cache is in use) stays on the first pages.
+    { my ($sp) = $find->('spare line', qr/\x87\x06(..)\x89\x44\x12/, 1); my $s = quotemeta $$sp[2]; my @b = $find->('buffer page', qr/\xa3$s\xa3(..)/, $c->{buf} ? 1 : 0);
+      if (@b) { my $b = quotemeta $b[0][2]; my @u = $find->('buffer page uses', qr/(?:\xa1|\x8b\x16)$b/, $c->{buf});
+        for (@u) { substr($fw, $$_[0] + $$_[1] - 2, 2) = $$sp[2]; $n++ } } }
+    # The seventh read in a row of 32 or more sectors from sector 0 was cut to 3/5, without an error
+    for ($find->('shortened reads', qr/\x83\xfd\x20\x72.\xf6\x06..\x01\x75.\x80\x3e..\x06\x74/, 1)) { substr($fw, $$_[0], 1) = "\xc3"; $n++ }
     # Read retry after a drive error: put the "previous line" pointer back too
     $call->($$sv[0], 6, $r{st_save}); $call->($$rs[0], 6, $r{st_rest});
 

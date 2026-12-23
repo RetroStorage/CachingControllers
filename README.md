@@ -11,9 +11,10 @@ driver for the Promise cards, and emulators that run the cards' real firmware.
 | [Cache_card.md](Cache_card.md) | Every card: CPU, IDE chip, firmware and BIOS versions, addressing, and notes. The table alone is in [Cache_card.txt](Cache_card.txt) |
 | [Build](Build/) | Firmware patches for the Promise [DC200](Build/DC200/README.md), [DC420](Build/DC420/README.md), [DC4030VL](Build/DC4030VL/README.md), [DC4030VL-1](Build/DC4030VL-1/README.md), [DC4030VL-2](Build/DC4030VL-2/README.md) and [EIDE4030Plus](Build/FW46/README.md) |
 | [FW46_CHANGES.md](FW46_CHANGES.md) | What the Promise patches change, and why |
-| [BIOS](BIOS/README.md) | One new host BIOS for those six cards, written from scratch, with a setup screen |
+| [BIOS](BIOS/README.md) | One new host BIOS for those six cards, written from scratch, with a setup screen and a transfer rate test |
 | [Win95](Win95/Driver/README.md) | Windows 95/98 driver for those cards with the patched firmware, up to 128 GB |
 | [Tekram](Tekram/README.md) | Firmware and BIOS patches for the Tekram DC-600C/CF/CD and DC-680C/CD/T and their BusLogic twins, and an emulator for them |
+| [CHIPS.md](CHIPS.md) | The chips on these cards: what each one does, its registers, and how sure we are |
 | [86Box](86Box/README.md) | The Promise cards emulated: a device for 86Box, and `pctest`, which tests a ROM without a PC |
 | [NOTES.md](NOTES.md), [PLAN.md](PLAN.md) | The first findings and the plan, from before the work started |
 | [deploy](deploy/README.md) | Our own programs, ready to use: the BIOS, its setup for DOS, and the Windows driver |
@@ -21,6 +22,8 @@ driver for the Promise cards, and emulators that run the cards' real firmware.
 ## ROMs to burn
 
 Each card's README says which file goes in which chip, with its MD5. Read it before you burn anything.
+
+**Tekram and BusLogic:** the ROMs here before 2026-12-23 could damage data on the disk. If you burned one, replace it.
 
 | Card | Files |
 |---|---|

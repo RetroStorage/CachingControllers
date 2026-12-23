@@ -763,13 +763,20 @@ struc W
 .name   resw    1
 .cand   resw    1               ; base of a card that isn't the one this ROM is on
 .sum    resw    1
+; the transfer rate test
+.rlba   resd    1               ; next sector
+.rdone  resd    1               ; sectors read
+.rstep  resd    1               ; 0: the same sectors every time
+.rt     resw    1               ; tick it started at
+.rcnt   resb    1               ; sectors a read
+.rmode  resb    1               ; the cache mode to go back to
 endstruc
 struc I                         ; 64 bytes a drive
 .there  resb    1
 .lba    resb    1               ; the drive takes LBA
 .d      resb    DR_size
 .trans  resb    1               ; 1: translated geometry
-.x      resb    1
+.pio    resb    1               ; fastest PIO mode the drive lists, + 1 (0: it doesn't say)
 .model  resb    40
 .chs    resd    1               ; sectors by CHS
 .fw     resb    4
@@ -1714,6 +1721,7 @@ one:    mov     al, bl                  ; drive there?
         mov     [si+I.d+DR.phead], al
         mov     al, [W.id+12]
         mov     [si+I.d+DR.pspt], al
+        call    piomode
         mov     byte [si+I.there], 1
         inc     byte [W.n]
         movzx   eax, word [si+I.d+DR.pcyl]
@@ -1744,6 +1752,26 @@ one:    mov     al, bl                  ; drive there?
         add     bx, 2
         loop    .m
 .r:     ret
+
+; Fastest PIO mode in the IDENTIFY data: word 64 (modes 3 and 4) if word 53 says it's there, else
+; word 51 (0-2; often just 0 in the oldest drives)
+piomode:
+        mov     al, [W.id+103]
+        cmp     al, 2
+        jbe     .a
+        mov     al, 2
+.a:     test    byte [W.id+106], 2
+        jz      .r
+        mov     ah, [W.id+128]
+        test    ah, 1
+        jz      .b
+        mov     al, 3
+.b:     test    ah, 2
+        jz      .r
+        mov     al, 4
+.r:     inc     ax
+        mov     [si+I.pio], al
+        ret
 
 ; INT 13h geometry for each drive: its own up to 1024 cylinders, else 63 sectors and
 ; 16-255 heads from the CHS size, as XTIDE Universal BIOS and V4.44 do
@@ -2203,8 +2231,12 @@ setup:  mov     ax, [fs:49h]
         call    config
         jmp     .main
 .k2:    cmp     ah, 3Ch
-        jne     .k3
+        jne     .kr
         call    check
+        jmp     .main
+.kr:    cmp     ah, 3Dh
+        jne     .k3
+        call    rates
         jmp     .main
 .k3:    cmp     ah, 43h
         je      .exit
@@ -2712,9 +2744,227 @@ check:  xor     bx, bx
         jmp     .show
 .r:     ret
 
+;--------------------------------------------------------------- [F3] Transfer rates
+; Three figures, two seconds each, reads only, through our own INT 13h code:
+;  1. the same sectors, cache on: they come from the card's memory, so this is card to PC
+;  2. the same sectors, cache off: most drives give them from their own buffer, so this has the
+;     cable's speed in it
+;  3. in order from the start of the disk, cache off
+R_TICKS equ     36
+R_BUF   equ     4000h                   ; 32 KB in the work area
+R_ROW   equ     0Ah
+
+rates:  xor     bx, bx
+.show:  push    bx
+        call    clear
+        mov     dx, 0100h
+        mov     cx, 144Eh
+        mov     si, box2
+        call    box
+        mov     di, l_rate
+        call    labels
+        pop     bx
+        push    bx
+        movzx   eax, bl
+        mov     cx, A_HI*256+1
+        mov     dx, 0426h
+        call    putn
+        imul    si, bx, I_size
+        add     si, W.i
+        mov     di, l_nodrv
+        cmp     byte [si+I.there], 0
+        je      .none
+        push    si
+        mov     di, l_rinfo
+        call    labels
+        pop     si
+        push    si
+        add     si, I.model
+        mov     cx, 40
+        mov     dx, 0726h
+        mov     ah, A_HI
+        call    putd
+        pop     si
+        movzx   eax, byte [si+I.pio]
+        dec     ax
+        js      .nopio
+        mov     cx, A_HI*256+5
+        mov     dx, 1130h
+        call    putn
+.nopio: call    measure
+        mov     di, l_rbar
+        jnc     .lab
+        mov     di, l_rfail
+.lab:   call    labels
+        jmp     .key
+.none:  call    labels
+.key:   pop     bx
+.k:     call    getkey
+        cmp     ah, 1
+        je      .r
+        cmp     al, ' '
+        je      .show
+        cmp     ah, 3Bh
+        jne     .k
+        inc     bx
+        and     bx, 3
+        jmp     .show
+.r:     ret
+
+; SI = the drive's struc I. CF = failed. The cache mode is put back in any case.
+measure:
+        call    build                   ; the table INT 13h uses, with just this drive in it
+        push    si
+        add     si, I.d
+        mov     di, W.tb+TB.drv
+        mov     cx, DR_size
+        rep     movsb
+        pop     si
+        cmp     byte [W.dos], 0         ; at start-up the card may not know the drive's geometry
+        jne     .mode                   ; yet. From DOS leave it alone: the disk is in use
+        cmp     byte [W.set+S_HAND], 0
+        je      .mode                   ; and the PC BIOS sets its own
+        mov     di, W.tb+TB.drv
+        call    geom
+        jc      .r
+.mode:  mov     cl, 0
+        call    set_mode
+        jc      .r
+        mov     dx, [W.base]
+        add     dx, 2
+        in      al, dx
+        mov     ah, al
+        dec     ah
+        cmp     ah, 2
+        ja      .bad
+        mov     [W.rmode], al
+        mov     cl, 2                   ; cache on
+        call    set_mode
+        jc      .back
+        mov     dh, R_ROW
+        mov     cl, 32
+        xor     eax, eax
+        call    rate
+        jc      .back
+        mov     cl, 3                   ; cache off
+        call    set_mode
+        jc      .back
+        mov     dh, R_ROW+2
+        mov     cl, 32
+        xor     eax, eax
+        call    rate
+        jc      .back
+        mov     dh, R_ROW+4
+        mov     cl, 64
+        mov     eax, 64
+        call    rate
+.back:  pushf
+        mov     cl, [W.rmode]
+        call    set_mode
+        jc      .lost
+        popf
+.r:     ret
+.lost:  popf
+.bad:   stc
+        ret
+
+; CL sectors a read, EAX = how far to move on after each, DH = the row for the answer. CF = failed
+rate:   push    dx
+        mov     [W.rcnt], cl
+        mov     [W.rstep], eax
+        xor     eax, eax
+        mov     [W.rlba], eax
+        mov     [W.rdone], eax
+        call    .read                   ; the first one isn't timed
+        jc      .out
+        mov     ax, [fs:6Ch]
+.edge:  cmp     ax, [fs:6Ch]
+        je      .edge
+        mov     ax, [fs:6Ch]
+        mov     [W.rt], ax
+.l:     call    .read
+        jc      .out
+        movzx   eax, byte [W.rcnt]
+        add     [W.rdone], eax
+        mov     cx, [fs:6Ch]
+        sub     cx, [W.rt]
+        cmp     cx, R_TICKS
+        jb      .l
+; hundredths of a MB (10^6) a second = sectors * 512 * 18.2065 / 10^4 / ticks
+        mov     eax, [W.rdone]
+        mov     edx, 61091              ; 0.93218 * 65536
+        mul     edx
+        shrd    eax, edx, 16
+        xor     edx, edx
+        movzx   ecx, cx
+        div     ecx
+        pop     dx
+        mov     dl, 33h
+        call    putr
+        clc
+        ret
+.out:   pop     dx
+        ret
+
+.read:  pushad
+        push    ds
+        push    es
+        mov     eax, [W.rlba]
+        movzx   ecx, byte [W.rcnt]
+        mov     edx, [W.rstep]
+        add     edx, eax
+        mov     [W.rlba], edx
+        add     edx, ecx                ; the end of the drive: start again
+        cmp     edx, [W.tb+TB.drv+DR.total]
+        jbe     .in
+        mov     dword [W.rlba], 0
+.in:    mov     bx, ds
+        add     bx, W.tb/16
+        mov     ds, bx                  ; DS:0 = the table
+        mov     si, R_BUF
+        mov     di, TB.drv
+        sub     sp, 64                  ; a frame like the one INT 13h makes
+        mov     bp, sp
+        add     bp, L_SIZE
+        mov     byte [bp+L_OP], 0
+        call    xfer
+        add     sp, 64
+        cmp     ah, 1                   ; CF unless AH = 0
+        cmc
+        pop     es
+        pop     ds
+        popad
+        ret
+
+; EAX hundredths at DH/DL as "  0.00"
+putr:   push    dx
+        mov     di, W.id+490
+        mov     cx, 6
+        mov     ebx, 10
+.l:     cmp     cl, 4
+        jne     .d
+        mov     byte [di], '.'
+        jmp     .n
+.d:     cmp     cl, 3
+        jae     .dd
+        or      eax, eax
+        mov     dl, ' '
+        jz      .p
+.dd:    xor     edx, edx
+        div     ebx
+        add     dl, '0'
+.p:     mov     [di], dl
+.n:     dec     di
+        loop    .l
+        lea     si, [di+1]
+        pop     dx
+        mov     cx, 6
+        mov     ah, A_HI
+        jmp     putd
+
 ;==============================================================================
 m_386   db      13, 10, 'The cache card BIOS needs a 386 or later.', 13, 10, 0
-m_hello db      13, 10, 'Cache Card BIOS V0.4  Copyright (C) 2026 Douglar', 13, 10, 0
+m_hello db      13, 10, 'Cache Card BIOS V0.5  Copyright (C) 2026 Douglar', 13, 10, 0
 m_none  db      'No Promise cache card found.', 13, 10, 0
 m_pri   db      'Primary Controller: ', 0
 m_sec   db      'Secondary Controller: ', 0
@@ -2740,12 +2990,14 @@ m_clr   db      13, '                                          ', 13, 0
 m_geo   db      'Drive initialization failed !!', 13, 10, 0
 m_mode  db      'Set Cache Mode Failed !!', 13, 10, 0
 
-t_title db      'Cache Setup Utility V0.4   Copyright (C) 2026 Douglar', 0
+t_title db      'Cache Setup Utility V0.5   Copyright (C) 2026 Douglar', 0
 l_main  db      6, 33, A_TEXT, '[ Main Menu ]', 0
         db      9, 21, A_TEXT, 'Set-up Configuration.........[    ]', 0
         db      9, 52, A_HI, 'F1', 0
         db      12, 21, A_TEXT, 'Check Drive Parameters.......[    ]', 0
         db      12, 52, A_HI, 'F2', 0
+        db      15, 21, A_TEXT, 'Measure Transfer Rates.......[    ]', 0
+        db      15, 52, A_HI, 'F3', 0
         db      18, 21, A_TEXT, 'Exit.........................[    ]', 0
         db      18, 52, A_HI, 'F9', 0
         db      0FFh
@@ -2818,6 +3070,20 @@ l_info  db      7, 25, A_TEXT, 'Drive Model:', 0
         db      17, 19, A_TEXT, 'Sectors per Track:', 0
         db      19, 23, A_TEXT, 'Total Sectors:', 0
         db      20, 24, A_TEXT, 'Capacity(MB):', 0
+        db      0FFh
+l_rate  db      4, 32, A_TEXT, 'Drive   Transfer Rates', 0
+        db      23, 1, A_BAR, '  [F1]..Next Drive         [Space]..Measure Again            [Esc]..Main Menu  ', 0
+        db      0FFh
+l_rinfo db      7, 25, A_TEXT, 'Drive Model:', 0
+        db      10, 14, A_TEXT, 'Card Cache to PC...................:         MB/s', 0
+        db      12, 14, A_TEXT, 'Same Sectors, Cache Off............:         MB/s', 0
+        db      14, 14, A_TEXT, 'Disk in Order, Cache Off...........:         MB/s', 0
+        db      17, 14, A_TEXT, 'Fastest PIO Mode the Drive Lists:', 0
+        db      20, 14, A_TEXT, 'Measuring, 6 seconds...  It only reads.', 0
+        db      0FFh
+l_rbar  db      20, 14, A_TEXT, 'Done.                                  ', 0
+        db      0FFh
+l_rfail db      20, 14, A_HI, 'Failed: the card or drive gave an error.', 0
         db      0FFh
 l_nodrv db      9, 30, A_HI, 'Drive does not exist', 0
         db      0FFh

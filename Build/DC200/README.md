@@ -4,6 +4,17 @@
 across a multiple of 8 GB. The build with E chip MD5 `d3ba2e87...` doesn't, but a Windows driver can hang with it when it
 reads above 8 GB. This one fixes both (items 4 and 9 in `..\..\FW46_CHANGES.md`). DOS and the new BIOS work with either.
 
+**Since 2026-12-23** the card reads ahead when the PC reads in order (item 12 there), and a drive that refuses a command no longer stops it
+(item 13). The builds before that are otherwise the same.
+
+This build in the emulated card, for each of the six firmwares:
+
+- 48 of 48 general runs, up to 20 GB, and 12 of 12 runs that read in order with writes in between, up to 128 GB with a fast PC.
+- Reading in order past bad sectors, and with resets by the PC in the middle: pass.
+- Our Windows driver's code, in all three cache modes: pass.
+- `I13TEST` in the emulated PC, through our BIOS: pass.
+- Not tried again: Windows itself.
+
 Since 2026-12-22 the cache also keeps data that is read again (item 10 there). The last build of 2026-12-21 lacks that, but is
 otherwise the same.
 
@@ -23,10 +34,10 @@ Built from `Origonal/Promise DC200/dc200/v1.80` by
 
 | File | Use | MD5 |
 |---|---|---|
-| `DC200 FW 1.80 LBA E (27C256).BIN` | even chip, 32 KB like the original | 56d5de584a3455f5e57a96aa28b76f2d |
-| `DC200 FW 1.80 LBA O (27C256).BIN` | odd chip, 32 KB like the original | 12d59be8250e837814b0b04d9094a382 |
-| `DC200 FW 1.80 LBA E (27C128).BIN` | the same code, 16 KB | 0b4c8a41141b611a02ddf4f88062af90 |
-| `DC200 FW 1.80 LBA O (27C128).BIN` | the same code, 16 KB | 972b1c4a9158550e9bd3ed4949c09fd1 |
+| `DC200 FW 1.80 LBA E (27C256).BIN` | even chip, 32 KB like the original | 8906bfe755e409ecdf4d9584e055318b |
+| `DC200 FW 1.80 LBA O (27C256).BIN` | odd chip, 32 KB like the original | a5b2fc93c59fbf2f8bd5bc34a8e678b2 |
+| `DC200 FW 1.80 LBA E (27C128).BIN` | the same code, 16 KB | 105415c611161cd03c86bd4cceafe1c7 |
+| `DC200 FW 1.80 LBA O (27C128).BIN` | the same code, 16 KB | 530debf0d3ab68afe0f3a96c5bb49290 |
 
 **Only use chips with these MD5s.** Two earlier builds have faults: in the first (27C256 E chip
 b0613fc2...) a write across a 128 MB boundary could hang the card, and in the second (47634b55...)

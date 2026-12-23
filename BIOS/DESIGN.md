@@ -24,6 +24,9 @@ a table (`cards:` in `pcbios.asm`):
 otherwise in 1 KB of base memory. In Turbo it sits with the code in RAM. INT 13h points at a far call in the
 table, so the code finds its table without a fixed address.
 
+**Transfer rates (F3):** `rate` calls the INT 13h code itself (`xfer`) with the table in the work area, so it measures what DOS gets, polling
+and 32-bit transfers included. It counts sectors over 36 clock ticks (2 seconds).
+
 **Settings memory:** the layout is V4.44's. Two words V4.44 doesn't use (40 and 41) hold our settings: word 40 is the
 mark `BL` (4C42h), word 41 has the per-drive LBA setting in bits 0, 2, 4 and 6, and "16-bit Only" in bit 8. They aren't in the checksum.
 The card always puts the ROM address in use now into the block's first word. After a new address is saved, the

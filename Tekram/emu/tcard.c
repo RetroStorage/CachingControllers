@@ -343,7 +343,9 @@ chan_command(tcard_t *t, int ch, uint8_t cmd)
         t->geo[n].heads = (uint8_t) ((c->dh & 15) + 1);
         t->geo[n].spt   = c->cnt ? c->cnt : t->cfg.drive[n].spt;
     }
-    if (cmd == 0x30 && a >= 0) {
+    if (cmd == 0xe8)
+        c->left = 1;
+    if ((cmd == 0x30 && a >= 0) || cmd == 0xe8) {
         c->dir    = 2;
         c->status = ST_DRDY | ST_DSC | ST_DRQ;
         c->ev     = 0;
@@ -420,6 +422,16 @@ chan_event(tcard_t *t, int ch)
             c->dir    = 1;
             c->pos    = 0;
             c->status = ST_DRDY | ST_DSC | ST_DRQ;
+            break;
+        case 0xe4: /* READ BUFFER */
+            c->left   = 1;
+            c->dir    = 1;
+            c->pos    = 0;
+            c->status = ST_DRDY | ST_DSC | ST_DRQ;
+            break;
+        case 0xe8: /* WRITE BUFFER */
+            c->dir    = 0;
+            c->status = ST_DRDY | ST_DSC;
             break;
         case 0x10:
         case 0x70:

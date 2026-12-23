@@ -475,6 +475,109 @@ regions(int ld, uint32_t *r)
     return n;
 }
 
+static int big; /* -Z */
+static int extra_1in; /* -E: one command in N is followed by one that needs a buffer of its own */
+
+/* A command that sends one sector to the PC. */
+static int
+one_sector(uint8_t f, uint8_t dh, uint8_t cmd, uint8_t *buf)
+{
+    task(f, 0, 0, 0, 0, dh, cmd);
+    if (!wait_status(0x80, 0, 30000))
+        hang("end of BUSY in a service command");
+    if (!end_status("service command") || !(last_status & 8))
+        return 0;
+    get_sector(buf);
+    return 1;
+}
+
+/* IDENTIFY and the setup utility's commands, which must leave the cache alone. */
+static void
+extra_command(void)
+{
+    static uint8_t b[8 * 512], w[512];
+    int            k = (int) rnd(5), d = (int) rnd(4), n = (int) rnd(8) + 1;
+    uint32_t       lba;
+
+    if (k == 0) {
+        if (!one_sector(0, 0xa0, 0xec, b))
+            fail("IDENTIFY between other commands");
+        return;
+    }
+    while (!phys_n[d])
+        d = (d + 1) & 3;
+    lba = rnd(phys_n[d] - 8);
+    unlock();
+    switch (k) {
+        case 1: /* settings */
+            if (!one_sector(0, 0xa0, 0xa8, b))
+                fail("A8h");
+            break;
+        case 2: /* IDENTIFY of a physical drive */
+            if (!one_sector((uint8_t) d, 0xa0, 0xaa, b))
+                fail("AAh");
+            break;
+        case 3: /* the drive's buffer: write it, read it back */
+            for (int i = 0; i < 512; i++)
+                w[i] = (uint8_t) rnd(256);
+            task((uint8_t) d, 0, 0, 0, 0, 0xa0, 0xae);
+            if (!wait_status(0x88, 0x08, 5000))
+                hang("DRQ for AEh");
+            put_sector(w);
+            if (!wait_status(0x80, 0, 20000))
+                hang("end of BUSY in AEh");
+            if (!one_sector((uint8_t) d, 0xa0, 0xad, b) || memcmp(b, w, 512))
+                fail("AEh and ADh: the drive's buffer has other data");
+            break;
+        default: /* sectors straight from a drive, and back again unchanged */
+            for (int wr = 0; wr < 2; wr++) {
+                task((uint8_t) n, (uint8_t) lba, (uint8_t) (lba >> 8), (uint8_t) (lba >> 16), (uint8_t) (lba >> 24), (uint8_t) d,
+                     wr ? 0xb3 : 0xb2);
+                for (int i = 0; i < n; i++) {
+                    if (wr) {
+                        if (!wait_status(0x88, 0x08, 5000))
+                            hang("DRQ for B3h");
+                        put_sector(b + i * 512);
+                    }
+                    if (!wait_status(0x80, 0, 20000))
+                        hang("end of BUSY in B2h or B3h");
+                    if (!end_status("B2h or B3h")) {
+                        fail("%s drive %d sector %u", wr ? "B3h" : "B2h", d, lba);
+                        break;
+                    }
+                    if (!wr) {
+                        get_sector(b + i * 512);
+                        st_read(&disk, d, lba + (uint32_t) i, w);
+                        if (memcmp(w, b + i * 512, 512))
+                            fail("B2h: drive %d sector %u is wrong", d, lba + (uint32_t) i);
+                    }
+                }
+            }
+    }
+    lock();
+}
+
+/* -Z: many big reads in a row from sector 0. The makers' ROMs cut these short. */
+static void
+big_reads(int proto)
+{
+    static uint8_t   buf[256 * 512];
+    static const int cnt[] = { 32, 64, 128, 255, 256 };
+
+    for (int k = 0; k < 5; k++) {
+        int before = errors;
+        if (proto == 2 && cnt[k] > 255)
+            continue;
+        for (int i = 0; i < 12 && errors == before; i++) {
+            memset(buf, 0xee, sizeof(buf));
+            if (!(proto == 2 ? lin_rw(0, 0, cnt[k], buf, 0) : std_rw(0, 0, cnt[k], buf, 0, proto)))
+                fail("big read %d of %d sectors", i + 1, cnt[k]);
+            uint32_t a = 0;
+            check(place(0, &a), a, cnt[k], buf, "big read");
+        }
+    }
+}
+
 static void
 random_io(int proto, int ops)
 {
@@ -578,6 +681,8 @@ random_io(int proto, int ops)
             printf("  too many errors, stopping this test\n");
             break;
         }
+        if (extra_1in && !rnd((uint32_t) extra_1in))
+            extra_command();
         if (!rnd(20))
             run_us(rnd(1500000)); /* idle, so write-back gets going */
     }
@@ -710,6 +815,8 @@ usage(void)
          "  -b N       one sector in N can't be read (-B D: only on physical drive D)\n"
          "  -R N       the PC resets the card in the middle of one read in N\n"
          "  -A N       the PC gives a new command in the middle of one read in N\n"
+         "  -E N       one command in N is followed by IDENTIFY or a setup command (A8h, AAh, ADh, AEh, B2h, B3h)\n"
+         "  -Z         also 12 big reads in a row from sector 0, for 32 to 256 sectors\n"
          "  -x SEED -f -i -v -l N -t MS -T MS   as in pctest");
     exit(2);
 }
@@ -738,6 +845,7 @@ main(int argc, char **argv)
             case 'L': lba = 1; continue;
             case 'u': off = 1; continue;
             case 'I': strict_irq = 1; continue;
+            case 'Z': big = 1; continue;
             default: break;
         }
         if (++i >= argc)
@@ -756,6 +864,7 @@ main(int argc, char **argv)
             case 'B': bad_drive = atoi(argv[i]); break;
             case 'R': reset_1in = atoi(argv[i]); break;
             case 'A': abort_1in = atoi(argv[i]); break;
+            case 'E': extra_1in = atoi(argv[i]); break;
             case 'x': seed = (uint32_t) strtoul(argv[i], 0, 0); break;
             case 'l': loglev = atoi(argv[i]); break;
             case 't': trace_ms = strtod(argv[i], 0); break;
@@ -849,6 +958,8 @@ main(int argc, char **argv)
             start();
         }
         rng = seed * 2654435761u + 1;
+        if (big)
+            big_reads(*q == 'c' ? 0 : *q == 'l' ? 1 : 2);
         random_io(*q == 'c' ? 0 : *q == 'l' ? 1 : 2, ops);
     }
     printf("Result: %s (%d errors)\n", errors ? "FAILED" : "passed", errors);

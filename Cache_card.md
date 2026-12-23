@@ -116,7 +116,7 @@ Each row gives the newest BIOS and firmware we have for that card. Older version
   - The list has nothing under the names DC99, DC200, DC2030, DC2031 or DC4030VL.
   - The DC99M in The Retro Web's photo has chips dated early 1992 and the DC2031 has 1991 ones, so the DC99M is probably the later card too.
 - The firmware emulates the IDE registers at 1F0h. It reaches the drive through its own ports `40h`–`4Eh`.
-- **IDENTIFY** is passed through from the drive unchanged. No firmware edits word 49 (LBA supported).
+- **IDENTIFY** is passed through from the drive, except that all but 1.2 and 2.3 clear the low byte of word 47 (no READ MULTIPLE). No firmware edits word 49 (LBA supported).
 - **Cache-off address bug:** with the cache off, the firmware trims the cylinder to 11 bits (`and [si+4],7FFh`) on both reads and writes. With LBA, that drops address bits 19-23, so anything above 256 MB goes to the wrong sector. With CHS, the same happens above cylinder 2047 (about 1 GB). Every firmware here has both masks except DC200 1.60. The original 1.80 and 4.6 both show it in the emulator.
 - **Cache tag limit:** the tag holds a 24-bit sector number, so sectors 8 GB apart share a cache entry. Every original firmware here has this limit; the patched builds remove it.
 - **128 MB write hang:** a write that crosses a 128 MB boundary can hang the card. 2.3 and 4.6 both do it in the emulator, and the DC200's 1.80 has the same code. The patched builds fix it.
@@ -126,7 +126,8 @@ Each row gives the newest BIOS and firmware we have for that card. Older version
   - The flush can read one entry past its table and write garbage to a wrong address.
   - A fast PC can get the previous command's data.
 - **What stays in the cache:** the originals don't count a fully cached read as use, so FAT and directory sectors drop out as fast as anything else. The patched builds keep data that is read again (item 10 in FW46_CHANGES.md). No firmware here, Promise or Tekram, looks at partitions, the FAT or deleted files.
-- **No read-ahead:** the card reads only the sectors asked for. Tekram's firmware reads on to the next 32-sector boundary after three or four reads in a row.
+- **Read-ahead:** the originals read only the sectors asked for. The patched builds read up to 32 sectors ahead once the PC reads in order (item 12 in FW46_CHANGES.md). Tekram's firmware reads on to the next 32-sector boundary after three or four reads in a row.
+- **Drive speed:** the firmware shows no way to set the drive's timing, and never asks a drive for a faster PIO mode. The chips' registers, and what we know of each card's speed, are in CHIPS.md.
 - **`F2h`/`F3h` limit:** at most 255 sectors. A count of 0 (256) crashes the card's CPU in the originals, so a new BIOS must split larger requests.
 - **Patched firmware so far** (all pass in the emulated card, none tried on a real one):
 

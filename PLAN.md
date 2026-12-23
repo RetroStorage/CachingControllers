@@ -55,8 +55,8 @@ It's 386 code, which is fine on VLB machines.
 ### Speed-ups that are possible
 
 1. **READ / WRITE MULTIPLE to the drive.** The firmware sends single-sector READ SECTORS / WRITE SECTORS (`20h`/`30h`) and never SET MULTIPLE (`C6h`). Multiple mode cuts one drive interrupt per sector to one per block. Whether it works depends on whether the transfer engine can take several sectors per DRQ. That needs a hardware test.
-2. **Faster drive-side PIO timing.** On the DC4030VL-2 / EIDE4030Plus, ports `52h`–`56h` are set from the "less than 50 MHz / 50 MHz or faster" option. If they're the drive-side timing, a faster setting for PIO 3/4 drives helps. That needs mapping.
-3. **Add read-ahead.** The original firmware has none: it reads only the sectors asked for. Tekram's reads on to the next 32-sector boundary after three or four reads in a row.
+2. **Faster drive-side PIO timing.** On the DC4030VL-2 / EIDE4030Plus, ports `52h`–`56h` are set from the "less than 50 MHz / 50 MHz or faster" option. (2026-12-23: they aren't. They're the ROM address, IRQ and turbo bits. The candidates are ports `10h`, `72h`, `78h` and `7Ah`, see CHIPS.md.) If they're the drive-side timing, a faster setting for PIO 3/4 drives helps. That needs mapping.
+3. **Add read-ahead: done 2026-12-23** in all six firmwares (item 12 in FW46_CHANGES.md). The original firmware has none: it reads only the sectors asked for. Tekram's reads on to the next 32-sector boundary after three or four reads in a row.
 4. **Keep blocks that are read often: done 2026-12-22** in all six firmwares (item 10 in FW46_CHANGES.md).
 
 ## Build plan

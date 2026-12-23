@@ -78,11 +78,21 @@ static double   trace_ms = -1; /* -t: trace card ports from this time on */
 static uint16_t rom_seg_now;
 static int      gap_us = 300; /* -G */
 static int      fast_pc; /* -f: a PC that needs almost no time between sectors and commands */
+static int      bad_n;  /* -b: one unwritten sector in N can't be read */
+static int      reset_n; /* -R: a soft reset after one command in N, in the sequential test */
+
+static int
+is_bad(int drive, uint32_t lba)
+{
+    return bad_n && !((lba * 2654435761u >> 7) % (uint32_t) bad_n) && !st_find(&disk, ((uint64_t) drive << 32) | lba, 0);
+}
 
 static int
 cb_read(void *ctx, int drive, uint32_t lba, uint8_t *buf)
 {
     (void) ctx;
+    if (is_bad(drive, lba))
+        return 1;
     st_read(&disk, drive, lba, buf);
     return 0;
 }
@@ -698,6 +708,155 @@ random_io(int mode, int proto, int ops, int nd, uint32_t only)
            card->n_drive_err - e0, "");
 }
 
+/*
+ * Several files read from start to end at the same time, with other work in between, for the read-ahead:
+ * writes just ahead of a reader, random reads, pauses, readers that run into the end of the disk,
+ * bad sectors (-b) and soft resets (-R).
+ */
+static void
+seq_io(int mode, int proto, int ops, int nd)
+{
+    static const char *pname[] = { "CHS 20h/30h", "LBA 20h/30h", "Promise F2h/F3h" };
+    static uint8_t     buf[256 * 512];
+    struct {
+        int      drive, n, left;
+        uint32_t lba;
+    } s[3]           = { 0 };
+    int      before  = errors, cur = 0, burst = 0, nbad = 0, nrst = 0;
+    uint32_t rd = 0, wr = 0, d0 = card->n_drive_rd, e0 = card->n_drive_err;
+
+    for (int i = 0; i < ops && errors - before < 200; i++) {
+        uint32_t top, lba;
+        int      n, drive, ok;
+
+        if (burst-- <= 0) {
+            cur   = (int) rnd(3);
+            burst = (int) rnd(24) + 1;
+        }
+        if (s[cur].left <= 0) {
+            s[cur].drive = (int) rnd((uint32_t) (proto < 2 && nd > 2 ? 2 : nd));
+            s[cur].n     = rnd(4) ? 1 << rnd(6) : (int) rnd(64) + 1;
+            s[cur].left  = (int) rnd(60) + 4;
+            top          = proto ? geo_n[s[cur].drive] : geo_c[s[cur].drive] * geo_h[s[cur].drive] * geo_s[s[cur].drive];
+            if (rnd(4)) {
+                uint32_t r[16];
+                int      nr = regions(s[cur].drive, r);
+
+                s[cur].lba = r[rnd((uint32_t) nr)] + rnd(3000);
+            } else
+                s[cur].lba = top - rnd(400) - 1; /* it will run into the end */
+        }
+        drive = s[cur].drive;
+        lba   = s[cur].lba;
+        n     = s[cur].n;
+        top   = proto ? geo_n[drive] : geo_c[drive] * geo_h[drive] * geo_s[drive];
+        if (lba >= top) {
+            s[cur].left = 0;
+            continue;
+        }
+        if (lba + (uint32_t) n > top)
+            n = (int) (top - lba);
+        ok = 1;
+        for (int k = 0; k < n; k++)
+            ok &= !is_bad(drive, lba + (uint32_t) k);
+        if (!ok) { /* Promise's own firmware stops after a failed read. Only the read-ahead may meet these */
+            nbad++;
+            s[cur].lba += (uint32_t) n;
+            s[cur].left--;
+            continue;
+        }
+        if (!rnd(6)) { /* a write around or just ahead of the reader */
+            uint32_t w  = lba + rnd(48);
+            int      wn = (int) rnd(20) + 1;
+
+            if (w + (uint32_t) wn <= top) {
+                for (int k = 0; k < wn; k++) {
+                    uint32_t v[2] = { w + (uint32_t) k, 0x5e000000u | (uint32_t) i };
+                    for (int j = 0; j < 512; j += 8)
+                        memcpy(buf + k * 512 + j, v, 8);
+                    st_write(&shadow, drive, w + (uint32_t) k, buf + k * 512);
+                }
+                if (!(proto == 2 ? f3_write(drive, w, wn, buf) : std_rw(drive, w, wn, buf, 1, proto)))
+                    fail("%s write drive %d sector %u count %d: status %02X error %02X", pname[proto], drive, w, wn, last_status, last_error);
+                wr += (uint32_t) wn;
+            }
+        }
+        memset(buf, 0xee, sizeof(buf));
+        ok = proto == 2 ? f2_read(drive, lba, n, buf) : std_rw(drive, lba, n, buf, 0, proto);
+        if (ok)
+            check(drive, lba, n, buf, pname[proto]);
+        else
+            fail("%s read drive %d sector %u count %d: status %02X error %02X", pname[proto], drive, lba, n, last_status, last_error);
+        if (ok && !rnd(12)) { /* the same read again, later: the card sends the same buffers without a look at them */
+            run_us(rnd(30000));
+            memset(buf, 0xee, sizeof(buf));
+            ok = proto == 2 ? f2_read(drive, lba, n, buf) : std_rw(drive, lba, n, buf, 0, proto);
+            if (ok)
+                check(drive, lba, n, buf, "repeated read");
+            else
+                fail("repeated read failed: status %02X error %02X", last_status, last_error);
+        }
+        rd += (uint32_t) n;
+        s[cur].lba += (uint32_t) n;
+        s[cur].left--;
+        if (!rnd(3))
+            run_us(rnd(12000));
+        else if (!rnd(40))
+            run_us(rnd(1500000));
+        if (reset_n && !rnd((uint32_t) reset_n)) {
+            run_us(rnd(3000));
+            pcard_host_outb(card, 8, 0x0c);
+            run_us(50);
+            pcard_host_outb(card, 8, 8);
+            run_us(10);
+            if (!wait_status(0xd0, 0x50, 31000))
+                hang("a soft reset");
+            for (int d = 0; d < nd; d++)
+                if (!init_drive(d))
+                    fail("set geometry after a reset, drive %d", d);
+            nrst++;
+        }
+    }
+    bad_n = 0;
+    flush();
+    check_disk();
+    printf("  %-20s %-16s %s: PC read %u / wrote %u sectors, %d reads left out for a bad sector, %d resets; drive read %u, %u drive errors\n",
+           mode_name[mode], pname[proto], errors == before ? "pass" : "FAIL", rd, wr, nbad, nrst, card->n_drive_rd - d0,
+           card->n_drive_err - e0);
+}
+
+/* -S: how long the PC takes to read 1 MB from start to end, in ms. */
+static void
+speed(int proto)
+{
+    static const char *pname[] = { "CHS", "LBA", "F2h" };
+    static uint8_t     buf[256 * 512];
+    static const int   gaps[] = { 50, 300, 1500, 5000 };
+    static uint32_t    at     = 300000;
+
+    printf("  %s: sectors per read, then ms for 2048 sectors with", pname[proto]);
+    for (unsigned g = 0; g < 4; g++)
+        printf(" %5d", gaps[g]);
+    printf(" us between reads (the PC's own time taken off)\n");
+    for (int n = 1; n <= 128; n *= n == 1 ? 4 : 2) {
+        printf("    %3d ", n);
+        for (unsigned g = 0; g < 4; g++) {
+            uint64_t t;
+
+            gap_us = gaps[g];
+            at += 5000;
+            for (int i = 0; i < 4; i++)
+                proto == 2 ? f2_read(0, at + (uint32_t) (i * n), n, buf) : std_rw(0, at + (uint32_t) (i * n), n, buf, 0, proto);
+            t = card->now;
+            for (int i = 4; i < 4 + 2048 / n; i++)
+                if (!(proto == 2 ? f2_read(0, at + (uint32_t) (i * n), n, buf) : std_rw(0, at + (uint32_t) (i * n), n, buf, 0, proto)))
+                    fail("speed test read");
+            printf("  %7.1f", (double) (card->now - t) / (PCARD_HZ / 1000) - gaps[g] / 1000.0 * (2048 / n));
+        }
+        printf("\n");
+    }
+}
+
 /* Start each random test from clean disks and a clean cache. */
 static void
 wipe(void)
@@ -759,6 +918,10 @@ usage(void)
          "  -D FILE      save the card's low 512 KB of RAM there after the set-up\n"
          "  -w LBA,N     before each random test, one write of N sectors at LBA\n"
          "  -x SEED      random seed (default 1)\n"
+         "  -q           sequential readers with writes, pauses and disk ends, not random reads and writes\n"
+         "  -b N         with -q: one sector in N can't be read. The PC skips those\n"
+         "  -R N         with -q: a soft reset after one read in N\n"
+         "  -S           time sequential reads instead\n"
          "  -G US        the PC's time between two commands (default 300)\n"
          "  -f           an unrealistically fast PC (finds races in the firmware)\n"
          "  -i           stop after reset, IDENTIFY and self-tests\n"
@@ -775,7 +938,7 @@ main(int argc, char **argv)
     static uint8_t fw[32768], half[2][16384];
     pcard_cfg_t    cfg;
     const char    *files[2] = { 0 };
-    int            nf = 0, nd = 1, ops = 400, info = 0;
+    int            nf = 0, nd = 1, ops = 400, info = 0, seq = 0, bads = 0;
     uint32_t       mb = 400, heads = 16, spt = 63, r0 = 2048, r1 = 0, only = UINT32_MAX, seed = 1;
     const char    *modes = "123", *protos = "clp";
 
@@ -797,6 +960,14 @@ main(int argc, char **argv)
             fast_pc = 1;
             continue;
         }
+        if (a[1] == 'q') {
+            seq = 1;
+            continue;
+        }
+        if (a[1] == 'S') {
+            seq = 2;
+            continue;
+        }
         if (a[1] == 'i') {
             info = 1;
             continue;
@@ -814,6 +985,8 @@ main(int argc, char **argv)
             case 'a': only = (uint32_t) strtoul(argv[i], 0, 0); break;
             case 'D': dump_fn = argv[i]; break;
             case 'w': if (sscanf(argv[i], "%u,%d", &one_lba, &one_n) != 2) usage(); break;
+            case 'b': bads = atoi(argv[i]); break;
+            case 'R': reset_n = atoi(argv[i]); break;
             case 'G': gap_us = atoi(argv[i]); break;
             case 'x': seed = (uint32_t) strtoul(argv[i], 0, 0); break;
             case 'l': loglev = atoi(argv[i]); break;
@@ -867,6 +1040,11 @@ main(int argc, char **argv)
     cfg.strap     = 0x40; /* 4.6: primary controller, IRQ 14 */
 
     card = pcard_new(&cfg);
+    if (card) /* RAM holds garbage at power-on */
+        for (uint32_t i = 0, g = 0x1234567u ^ rng; i < card->ram_size; i++) {
+            g            = g * 1103515245u + 12345u;
+            card->ram[i] = (uint8_t) (g >> 16);
+        }
     start();
     selftest();
     pcard_reset(card); /* the engine self-tests use RAM that holds the cache tables on cards over 4 MB */
@@ -897,7 +1075,14 @@ main(int argc, char **argv)
             rng = seed * 2654435761u + 1;
             if (!vendor(0x13, (uint8_t) mode)) /* also empties the cache */
                 fail("set cache mode %d", mode);
-            random_io(mode, proto, ops, nd, only);
+            bad_n = bads;
+            if (seq == 2)
+                speed(proto);
+            else if (seq)
+                seq_io(mode, proto, ops, nd);
+            else
+                random_io(mode, proto, ops, nd, only);
+            bad_n = 0;
         }
     }
     printf("Result: %s (%d errors)\n", errors ? "FAILED" : "passed", errors);

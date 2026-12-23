@@ -6,11 +6,11 @@ LBA28 firmware and BIOS for the second-generation Tekram cards and their BusLogi
 
 | Card | File in `ROM\` | Chip | MD5 |
 |---|---|---|---|
-| DC-600CF, DC-600CD, BT-510A, BT-510CD | `DC-600CF_LBA.bin` | 27C512 at U2 | b852d971cf2dbe0cf208c48170d938d1 |
-| DC-600C | `DC-600C_LBA.bin` | 27C512 | 76d760515ffb9228d8788917d1a1fe71 |
-| DC-680CD, DC-680C, BT-410A, BT-410CD | `DC-680CD_LBA.bin` | 27C512 | da9fca808bcfcb41dcd7e09793895168 |
-| DC-680T | `DC-680T_LBA_U28_even.bin` | 27C256 at U28 | 5307b12626f477de37b8934eee8d2a76 |
-| | `DC-680T_LBA_U26_odd.bin` | 27C256 at U26 | 1bfa6d67834f88629689df8dd9282c84 |
+| DC-600CF, DC-600CD, BT-510A, BT-510CD | `DC-600CF_LBA.bin` | 27C512 at U2 | 99d4b1959bf623bb25d82fadc2e16d24 |
+| DC-600C | `DC-600C_LBA.bin` | 27C512 | b7d21db0856fa2e042c9add8aea745a6 |
+| DC-680CD, DC-680C, BT-410A, BT-410CD | `DC-680CD_LBA.bin` | 27C512 | 79ca1917cc763878eb12965f9728e576 |
+| DC-680T | `DC-680T_LBA_U28_even.bin` | 27C256 at U28 | b723f11c2bce17728fff0d2edf0c10fb |
+| | `DC-680T_LBA_U26_odd.bin` | 27C256 at U26 | cff47f272c9e7061c8d2d3ea38534a72 |
 
 **Tekram's own VLB cards are a likely match, not a proven one.** `DC-680CD_LBA.bin` is made from BusLogic's V2.05, for boards with a BA69C10. Tekram's DC-680C and DC-680CD have a TRM680C, which is most likely the same chip, as the ISA cards' BA65C10 and TRM600C are. No ROM from a TRM680C card has been compared yet, so read out your own ROM first.
 
@@ -19,6 +19,8 @@ LBA28 firmware and BIOS for the second-generation Tekram cards and their BusLogi
 **The DC-680T's firmware has never run, not even in the emulator,** which doesn't have the ST300ALI chip. It has the same patches as the others. Its PC half was tested with the DC-600C's firmware. Treat it as an experiment.
 
 The 1.x ROMs (DC-600B, DC-600T, DC-680T 1.50, DTC2277 1.40) are a different, older program and aren't covered.
+
+**Use only the files with these MD5s.** The builds before 2026-12-23 can damage data on the disk (fault 6 below).
 
 ## Why four files from one source
 
@@ -67,6 +69,14 @@ Times in the emulator, DC-600CF, with a PC that takes a sector in 60 microsecond
 3. A write that missed the cache and then hit it gave no interrupt.
 4. The 16K cache line never worked. The setting now acts as 8K.
 5. Sectors past the end of the drive weren't refused.
+6. **IDENTIFY and some of the setup utility's commands could destroy data.** They used a piece of the cache memory that, after a write to a new place, holds a
+   cached sector. Their own data then overwrote it, and that reached the disk if the sector was still waiting to be written. V2.02 (ISA) and V2.05 do it with
+   IDENTIFY. V2.06 and V2.09 fixed that, but not the commands that read, write and test a drive directly. All of them now use the spare cache line, as the
+   DC-680T's V2.02 does.
+7. **A read could come back short, on purpose.** After six reads in a row of 32 or more sectors from the start of a drive, the card sent only 3/5 of the data,
+   without an error. That makes a benchmark look faster. It's gone, so these cards may now score lower than with Tekram's ROM.
+
+Our own older DC-680T file also gave a garbled model name in IDENTIFY. That's fixed too.
 
 ## Limits
 
@@ -83,10 +93,14 @@ From reading the code of the BT-410A/510A driver disk (`Origonal\buslogic_bt-x10
 
 | Driver | LBA |
 |---|---|
-| Windows 95, `BTIDE.PDR` | Yes, when the card reports it. The original ROMs don't, these do. Whether Windows accepts the size above 8 GB is unproven |
-| OS/2, `OS2_32.ADD` | Only with `/LBA` on its line in CONFIG.SYS |
-| NT 3.5, `ATDISK35.SYS` | The code is there, but nothing was found that turns it on. Expect 8 GB |
-| NT 3.1, Windows 3.1 (`WDCTRL32.386`), NetWare | No |
+| Windows 95, `BTIDE.PDR` | Not when it recognizes the card's boot ROM: it then ignores LBA. In no case more than 8.4 GB. **Don't use it with a drive over 4 GB**, see below |
+| OS/2, `OS2_32.ADD` | Only with `/LBA` on its line in CONFIG.SYS, only for drives on the second port, and not above 8.4 GB |
+| NT 3.5, `ATDISK35.SYS` | The code is there, but the driver always turns it off. Expect 8 GB |
+| Windows 3.1, `WDCTRL32.386` | No. **Don't use it with a drive over 4 GB**, see below |
+| NT 3.1, NetWare | No |
+
+**Why not over 4 GB:** these ROMs give such drives 255 heads. `WDCTRL32` halves that until it's 16 or less and gets 15, so it would read and write the wrong
+sectors. `BTIDE` does the same when it recognizes the card's boot ROM. This comes from reading the code and hasn't been run.
 
 ## Tekram's 2.05, 2.06 and 2.09 compared
 
@@ -94,11 +108,12 @@ From reading the code of the BT-410A/510A driver disk (`Origonal\buslogic_bt-x10
 - **2.05 to 2.06:** cycle times for PIO modes 4 and 5 (120 and 90 ns) in the setup utility. The rest wasn't fully compared: 2.05 is BusLogic's VLB ROM and 2.06 is Tekram's ISA one, so part of the difference is the chip and the name.
 
 ## What was tested
-## What was tested
 
 Each on the DC-600CF, DC-600C and DC-680CD unless noted:
 
 - **Firmware** (`emu\tktest`): random reads and writes checked on disk, all cache line sizes, up to four 128 GB drives, linked and mirrored pairs, cache off, and one drive failing.
+- **Service commands:** IDENTIFY and the setup utility's commands between cached reads and writes, and repeated big reads from the start of a drive. The builds before
+  2026-12-23 fail this, these pass.
 - **Streaming:** bad sectors in the middle of a read, the PC resetting the card in the middle of a read, both with linked and mirrored drives; and drives with 5, 40 and 500 microseconds between sectors.
 - **BIOS** (`emu\tkpc`): Tekram's POST and our INT 13h run on an emulated PC, on 286 and 386 paths, with upgrades from the original ROM. Also with the DC-680T's BIOS.
 - **Setup utility,** by keystrokes: linking two drives; mirroring two drives, with the full copy, on the DC-600CF and DC-680CD; and editing cylinders.
@@ -106,4 +121,4 @@ Each on the DC-600CF, DC-600C and DC-680CD unless noted:
 ## Rebuilding
 
 - `perl src\build_tk.pl all` needs NASM and Perl. It checks the originals and stops if a patch site isn't found exactly.
-- `emu\build.sh` builds the emulator. `emu\pcrun.sh < test_pc.txt` runs the BIOS tests, `emu\linktest.sh` the linked drives, and `emu\fwrun.sh IMAGE CHIP < test_fw.txt` the firmware tests (`test_stream.txt` has the bad sectors and resets).
+- `emu\build.sh` builds the emulator. `emu\pcrun.sh < test_pc.txt` runs the BIOS tests, `emu\linktest.sh` the linked drives, and `emu\fwrun.sh IMAGE CHIP < test_fw.txt` the firmware tests (`test_stream.txt` has the bad sectors and resets, `test_service.txt` the service commands).

@@ -68,6 +68,10 @@ MISSMARK  equ 81h
 
 section .text start=0
 
+;---------------------------------------------------------------- main loop: read ahead (ahead.inc)
+;@expect 0214 E5 0C 8B 1E 70 03
+        CALLAT 0214h, raidle, 6
+
 ;---------------------------------------------------------------- dirty-band scan
 ;@expect 03DE 26 3B 45 0C
         CALLAT 03DEh, cmpband, 4
@@ -158,6 +162,10 @@ section .text start=0
         jmp near alloc
         PADTO 215Eh
 
+;---------------------------------------------------------------- cache set-up (ahead.inc)
+;@expect 21F1 B9 00 40 8C D8 8E C0
+        CALLAT 21F1h, rainit, 3
+
 ;---------------------------------------------------------------- mark dirty
 ;@expect 25F3 26 8A 5D 0D
         CALLAT 25F3h, drvtag, 4
@@ -222,7 +230,7 @@ section .text start=0
 
 ;---------------------------------------------------------------- F2h, cache on: build tag
 ;@expect 5283 8A 74 01
-        CALLAT 5283h, tagC, 3   ; dh = drive/head register here
+        CALLAT 5283h, tagR, 3   ; dh = drive/head register here
 
 ;---------------------------------------------------------------- F2h, sector in the cache (touch.inc)
 ;@expect 5306 8C 44 04 26 8B 05
@@ -327,7 +335,7 @@ section .text start=0
         mov dh, [si+6]          ; LBA bits 24-27 (dl = bits 16-23 follows)
         PADTO 5A80h
 ;@expect 5AB8 8A 74 01
-        CALLAT 5AB8h, tagC, 3
+        CALLAT 5AB8h, tagR, 3
 
 ;---------------------------------------------------------------- 2xh, first sector in the cache (touch.inc)
 ;@expect 5B03 2A ED 8A 4C 02
@@ -380,6 +388,10 @@ tagC:   and dh, 0Fh
         or dh, al
         pop ax
         ret
+
+; The same for a read, and note it for the read-ahead.
+tagR:   call tagC
+        jmp ranote
 
 ; LBA branch: bits 24-27 are in the (already masked) drive/head byte.
 tagL:   mov dh, [si+6]
@@ -556,6 +568,32 @@ A_LIST    equ 14D2h
 A_MOVE    equ 2385h
 A_ALLOC   equ 215Ah
 %include "../touch.inc"
+
+; used by ahead.inc
+RA_RAM    equ 1557h             ; 26 bytes the originals don't use
+RA_STATE  equ 0370h             ; main loop state
+RA_HOST   equ 036Eh             ; what the PC side is doing
+RA_DIR    equ 13EFh             ; which way the PC side's data goes
+RA_EV     equ 035Dh             ; events
+RA_MODE   equ 1554h             ; cache mode, 3 = off
+RA_CMD    equ 13E3h             ; running drive command
+RA_BLK    equ 141Ah             ; the two command blocks
+RA_BLK2   equ 1436h
+RA_HASH   equ 15B6h
+RA_RES    equ 14FAh             ; list of buffers set aside for arriving data
+RA_SPARE  equ 1504h             ; how many
+RA_NEED   equ 1506h             ; how many are promised
+RA_KEEP   equ 0336h             ; how many extra to keep
+RA_CLEAN  equ 152Eh             ; writes wait when fewer buffers are clean
+RA_CHAN   equ 13E9h             ; selected drive channel
+RA_RETRY  equ 4532h
+RA_HOSTEV equ 4D6Ch
+RA_RESET  equ 4029h
+RA_XFER   equ 4443h
+RA_UNLINK equ 22F1h
+RA_INSERT equ 2784h
+RA_APPEND equ 2463h
+%include "../ahead.inc"
 
         times 7C00h-($-$$) db 0 ; (negative = stubs overflow the free area)
 %assign POS 7C00h

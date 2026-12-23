@@ -7,6 +7,20 @@ reads above 8 GB. This one fixes both (items 4 and 9 in `..\..\FW46_CHANGES.md`)
 **Since 2026-12-23** a card with bad cache memory blinks its LED instead of crashing at power-on (item 11 there). Nothing else changed, so the
 build before it (E chip MD5 `f153a9ad...`) is fine on a card with good memory.
 
+**Since 2026-12-23** the card reads ahead when the PC reads in order (item 12 there), and a drive that refuses a command no longer stops it
+(item 13). The builds before that are otherwise the same.
+
+This build in the emulated card, for each of the six firmwares:
+
+- 48 of 48 general runs, up to 20 GB, and 12 of 12 runs that read in order with writes in between, up to 128 GB with a fast PC.
+- Reading in order past bad sectors, and with resets by the PC in the middle: pass.
+- Our Windows driver's code, in all three cache modes: pass.
+- `I13TEST` in the emulated PC, through our BIOS: pass.
+- Not tried again: Windows itself.
+
+With a PC faster than any real one, some runs of 4.50 and 4.6 stop in an `F2h` or `F3h` command: 20 of 26 passed on 4.50 (22 of 26
+before the change) and 33 of 40 on 4.6 (34 of 40 before). The fault is older, and its cause isn't known.
+
 Since 2026-12-22 the cache also keeps data that is read again (item 10 there). The last build of 2026-12-21 lacks that, but is
 otherwise the same.
 
@@ -41,9 +55,9 @@ by `perl ..\build_fw.pl ... FW46\fw46.asm "FW46\FW 4.6 LBA"`. The change list is
 
 | File | MD5 |
 |---|---|
-| `FW 4.6 LBA E (27C128).BIN` (even, 16 KB) | 17d5b96d448db0d5966684d51a77731d |
-| `FW 4.6 LBA O (27C128).BIN` (odd, 16 KB) | 44246b79f45be9ee7f8d2b1f9f691fa5 |
-| `FW 4.6 LBA (32K image).BIN` (interleaved, for reference) | cd2f5508d31efa98558cd8c53ec3bea3 |
+| `FW 4.6 LBA E (27C128).BIN` (even, 16 KB) | 1df70e0668470e1e7afc295a9044efc2 |
+| `FW 4.6 LBA O (27C128).BIN` (odd, 16 KB) | 6971327e5d26842c6105e882ce24e2ee |
+| `FW 4.6 LBA (32K image).BIN` (interleaved, for reference) | 8154cc424c53172ab8cae28efc3cefeb |
 
 - 868 bytes changed in 76 places. Every original byte that was replaced was
   checked against the original first.

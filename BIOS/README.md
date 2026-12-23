@@ -1,4 +1,4 @@
-# Promise cache card BIOS V0.4: test build
+# Promise cache card BIOS V0.5: test build
 
 One 16 KB host BIOS for the DC200, DC4030VL, DC4030VL-1, DC4030VL-2, EIDE4030Plus and DC420. It finds
 out which card it is on and shows only the settings that card has, in the screen layout of Promise's
@@ -6,9 +6,9 @@ V4.44. It's new code, not a patched V4.44. **It works in the emulated PC, and ha
 
 | File | Use | MD5 |
 |---|---|---|
-| `PCBIOS (27C128).BIN` | 16 KB, for the cards with a 27C128 BIOS chip | 1f27688c15e722b711322638eaa53817 |
-| `PCBIOS (27C256).BIN` | 32 KB, for the DC200 | 1e4354288fc8a45a3dd6375a3f7705ab |
-| `CACHESET.COM` | the same setup from DOS, mainly for the DC420 | e5ea7290668f7c0ac9e1dd797cf713a2 |
+| `PCBIOS (27C128).BIN` | 16 KB, for the cards with a 27C128 BIOS chip | ab6917efbba01b3284c323d900f9c487 |
+| `PCBIOS (27C256).BIN` | 32 KB, for the DC200 | dc7ce984c64f7039da8da16ad51944c5 |
+| `CACHESET.COM` | the same setup from DOS, mainly for the DC420 | b227ce984365e8f4fa1c7b4155d8915e |
 
 `perl build_bios.pl` builds all three. Keep the original chips.
 
@@ -35,6 +35,19 @@ V4.44. It's new code, not a patched V4.44. **It works in the emulated PC, and ha
   - **16-bit Only** never switches the card to 32-bit. Our Windows driver follows this setting too.
   - The start-up screen says which one is used, for example "Data Transfers: 32-bit".
   - It's saved in a word only this BIOS uses (V4.44 ignores it). On the DC420 it lasts until the next reset.
+- **Transfer rates** (new in V0.5, F3 in the setup): measures each drive for 6 seconds. It only reads.
+
+  | Line | What it reads | What it shows |
+  |---|---|---|
+  | Card Cache to PC | the same 32 sectors, cache on | the card's PC side |
+  | Same Sectors, Cache Off | the same 32 sectors, cache off | mostly the cable's speed, if the drive has its own buffer |
+  | Disk in Order, Cache Off | 64 sectors at a time from the start of the disk | the drive itself |
+
+  - With the cache off the card may read a sector and then pass it on, so the second and third lines include the PC side's time too.
+  - It also shows the fastest PIO mode the drive lists. The card doesn't use that information.
+  - The cache mode goes back to what it was afterwards.
+  - From DOS, `CACHESET` measures with 16-bit transfers, so its figures can be lower than those from the start-up screen.
+  - None of the makers' ROMs measures this. Their "transfer rate" and "PIO timing" lines come from the drive's own data.
 - **Settings are stored the way V4.44 stores them.** V4.44 reads settings saved by this BIOS.
 - **LBA Mode, per drive:** Auto, or Off for a drive that must stay at 528 MB or less.
 - **Disk I/O Handler:** Fast runs from the ROM. Turbo copies the 1.5 KB of INT 13h code to RAM and takes 2 KB
@@ -80,11 +93,16 @@ start or may misread the disk. Don't write to it: switch back, or partition the 
 | V0.4: the same with "16-bit Only" saved, on 1.2, 2.3 and 4.50: the BIOS says so and uses 16-bit | 3 of 3 |
 | V0.4: setup from the ROM: the new line shows, changes, saves, and is used after the restart. From DOS it shows on the DC4030VL-1 and is hidden on the DC420 | pass |
 | V0.4 with Windows 98 SE: 2.3 with our driver (32-bit), 4.50 with our driver and "16-bit Only", 1.2 without our driver. The same copies as for V0.3 | 3 of 3, files identical |
+| V0.5: transfer rates from the ROM on five new firmwares and the previous 4.6. The figures are within 3% of the times in the emulator's log | pass |
+| V0.5: transfer rates from DOS between file copies in write-back mode, on 2.3 with two drives, 4.50 and 1.3 | 3 of 3, files identical |
+| V0.5: `I13TEST` on all six firmwares with read-ahead, 20 GB | 6 of 6 |
 
 **Not tested:** real cards, 32-bit transfers on real hardware, and a 286. The memory-bus check hasn't seen a 386SX or 486SLC with
 a card: no emulated board has both a 386SX and a VLB slot, and on its own (`test\BUSTIME.COM`, run on an emulated 386SX) the emulator
 makes dword writes only 7% slower there, not twice as slow, so it still answers 32-bit. `BUSTIME` runs the same check from DOS on any
 PC and prints both times and its answer, five times over, so it can be tried on a real 386SX.
+
+**About `I13TEST`:** the version before 2026-12-23 could stop for ever at a buffer that ended at offset FFFEh. That was a fault in the test itself.
 
 **Known gaps**
 - The format functions (05h-07h) return an error.

@@ -4,6 +4,17 @@
 across a multiple of 8 GB. The build with E chip MD5 `e4f55d25...` doesn't, but a Windows driver can hang with it when it
 reads above 8 GB. This one fixes both (items 4 and 9 in `..\..\FW46_CHANGES.md`). DOS and the new BIOS work with either.
 
+**Since 2026-12-23** the card reads ahead when the PC reads in order (item 12 there), and a drive that refuses a command no longer stops it
+(item 13). The builds before that are otherwise the same.
+
+This build in the emulated card, for each of the six firmwares:
+
+- 48 of 48 general runs, up to 20 GB, and 12 of 12 runs that read in order with writes in between, up to 128 GB with a fast PC.
+- Reading in order past bad sectors, and with resets by the PC in the middle: pass.
+- Our Windows driver's code, in all three cache modes: pass.
+- `I13TEST` in the emulated PC, through our BIOS: pass.
+- Not tried again: Windows itself.
+
 Since 2026-12-22 the cache also keeps data that is read again (item 10 there). The last build of 2026-12-21 lacks that, but is
 otherwise the same.
 
@@ -22,10 +33,10 @@ Built by `perl build_fw.pl "..\Origonal\dc420roms\DC420 Firmware E.BIN" "..\Orig
 
 | File | Use | MD5 |
 |---|---|---|
-| `DC420 FW 1.3 LBA E (27C256).BIN` | even chip, 32 KB like the original | bc1d073093f926f53e8910ba27ab2556 |
-| `DC420 FW 1.3 LBA O (27C256).BIN` | odd chip, 32 KB like the original | 363dc7f89690e6db1a76f277f824ae72 |
-| `DC420 FW 1.3 LBA E (27C128).BIN` | the same code, 16 KB | 6d1aa7d3309c740a4e5f2a78a798bdf5 |
-| `DC420 FW 1.3 LBA O (27C128).BIN` | the same code, 16 KB | c49aae0d9299a387f374e3da0c4a6047 |
+| `DC420 FW 1.3 LBA E (27C256).BIN` | even chip, 32 KB like the original | ac5782594da92db938f0b271cb30c0d7 |
+| `DC420 FW 1.3 LBA O (27C256).BIN` | odd chip, 32 KB like the original | 6bfffb02bc7f3de5905bd78618045654 |
+| `DC420 FW 1.3 LBA E (27C128).BIN` | the same code, 16 KB | bd140931ecf858a81dfd21eaef79d368 |
+| `DC420 FW 1.3 LBA O (27C128).BIN` | the same code, 16 KB | 5d7ca94ebd6704a27f2573ee5050fb5c |
 
 Burn the 27C256 pair and keep the original chips. **The version still reads 1.3**, so label the new ones.
 

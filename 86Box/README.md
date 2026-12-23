@@ -32,6 +32,9 @@ cd 86Box\test
 | `-r KB[,KB]` | cache RAM: 512, 2048 or 8192 per bank |
 | `-w LBA,N` | one write first. `-w 262142,4` crosses a 128 MB boundary, which hangs the originals |
 | `-G US`, `-f` | time between PC commands (300 µs), or almost none: both help to find races |
+| `-q` | readers that go on in order, with writes in between, pauses, disk ends and repeated reads, instead of random commands |
+| `-b N`, `-R N` | with `-q`: one sector in N can't be read; a soft reset after one read in N |
+| `-S` | time reads in order, for 1 to 128 sectors a read |
 | `-l 1`, `-t MS`, `-T MS` | log commands; every port, or every instruction, from a given time |
 
 Original 1.2 and 2.3 firmware doesn't take LBA, so use `-p cp` with those.

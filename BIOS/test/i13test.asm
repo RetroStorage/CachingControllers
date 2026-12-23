@@ -259,18 +259,20 @@ xio:    push ax
 ; Pattern: per dword, lba of its sector ^ rotated index ^ pass
 fill:   call setup
 .l:     call want
-        mov [es:di], eax
+        call put
         call step
         jnz .l
         ret
 wipe:   call setup
-.l:     mov dword [es:di], 0DEADBEEFh
+        mov eax, 0DEADBEEFh
+.l:     call put
         call step
         jnz .l
         ret
 comp:   call setup
 .l:     call want
-        cmp [es:di], eax
+        call get
+        cmp ebx, eax
         jne .r
         call step
         jnz .l
@@ -291,6 +293,36 @@ want:   mov eax, ebp
         xor eax, ebx
         add eax, [i]
         ret
+; EAX to, or EBX from, ES:DI. By words: a dword at offset FFFEh is a fault on a 386, and the PC
+; BIOS then goes back to it for ever
+put:    push es
+        push di
+        mov [es:di], ax
+        ror eax, 16
+        call half
+        mov [es:di], ax
+        ror eax, 16
+        pop di
+        pop es
+        ret
+get:    push es
+        push di
+        mov bx, [es:di]
+        ror ebx, 16
+        call half
+        mov bx, [es:di]
+        ror ebx, 16
+        pop di
+        pop es
+        ret
+half:   add di, 2
+        jnz .r
+        push ax
+        mov ax, es
+        add ax, 1000h
+        mov es, ax
+        pop ax
+.r:     ret
 ; linear step over a 64 KB offset
 step:   inc ebp
         add di, 4
@@ -320,7 +352,8 @@ failcmp: push eax
         call pr
         mov eax, ebp
         call pd
-        mov eax, [es:di]
+        call get
+        mov eax, ebx
         call pd
         pop eax
         call pd

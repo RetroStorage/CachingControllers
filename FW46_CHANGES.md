@@ -19,8 +19,8 @@ The full audit added a few more sites to the list below:
 - the Promise F2h/F3h commands with the cache on (5283h, 573Dh) and the F2h
   early match in the interrupt path (50CAh, 5123h);
 - two more band records (4F5Dh/4F6Eh, 58D1h/58E2h);
-- the read-miss fetch at 566Bh. It was first listed as read-ahead, but the firmware has none
-  (measured 2026-12-22).
+- the read-miss fetch at 566Bh. It was first listed as read-ahead, but the original firmware has none
+  (measured 2026-12-22). Item 12 adds it.
 
 The dirty-band bookkeeping keeps its old 16-bit key (drive<<8 | bits 16–23). Bands
 8 GB apart share a counter, and the scan compares band keys rather than full tags.
@@ -42,7 +42,7 @@ image), so this whole list applies to 4.50 as well.
   the drive/head byte, set the card's own LBA flag (bit 2 of the drive byte, which
   becomes bit 6 when the command goes to the drive at 416Dh), and pass the full
   28-bit address through to the drive.
-- **IDENTIFY reaches the host unchanged** (EC handler 5FDFh, the data moves through
+- **IDENTIFY reaches the host with one change:** 4D23h clears the low byte of word 47, so the PC sees no READ MULTIPLE (EC handler 5FDFh, the data moves through
   the transfer engine). The host sees the drive's own LBA bit (word 49) and its LBA
   size (words 60–61), so nothing has to be added there.
 - **Commands the host can use:** 1x, 2x, 3x, 4x, 5x, 7x, 90h, 91h, 94h–99h,
@@ -206,6 +206,37 @@ a different test with its own LED codes, so only the 4.6 build changes.
 In the emulated card with one memory bit stuck at 1, at four addresses above the first 6 KB: the original 4.6 and our earlier build stop at 7FF5h
 each time, and this build blinks 8 each time. A bad bit in the first 6 KB is caught by an earlier test, which blinks 4
 and always worked.
+
+### 12. Read-ahead
+
+The originals read only the sectors the PC asks for. After three reads in a row that follow on from each other, the card now fetches the next
+sectors by itself while it has nothing else to do. The code is in `Build\ahead.inc`, shared by all six firmwares.
+
+- It reads 4 sectors at a time, up to 32 ahead of the PC, and carries on while the PC takes the data it asked for.
+- It stops when the PC does something else, and when a write is waiting. It never takes buffers that were read again (item 10), and
+  leaves at least 320 clean ones alone.
+- After a drive error it resets the drive and stays off for a while. If a drive doesn't tell its size, it's never read ahead. The PC doesn't see any of this.
+- With the cache off, there is no read-ahead.
+
+Time for 1 MB in order, in the emulated card, on the DC4030VL-1. "Busy" means a PC that asks again after 50 us, "normal" after 1.5 ms:
+
+| Sectors a read | Before | Busy | Normal |
+|---|---|---|---|
+| 4 | 1102 ms | 793 ms | 569 ms |
+| 8 | 852 ms | 703 ms | 583 ms |
+| 64 | 571 ms | 556 ms | 522 ms |
+
+4.6 and 4.50 gain the same way, but were slower to begin with. **It can cost a little:** 1 sector at a time with almost no pause is 4% slower on 4.6, and
+standard reads (`20h`) without a pause are up to 11% slower with a slow drive. With our Windows driver's test, which is mostly random, the result is
+between 9% slower and 10% faster. These are the emulator's times: a real drive reads a whole track into its own buffer, so it will differ.
+
+### 13. A drive that refuses a command stops the card (Promise's bug)
+
+When a drive refuses a command, the firmware resets it and marks the command to be sent again. The main loop only does that while unwritten data is
+waiting. Without any, the card hangs until the PC resets it.
+**Fix:** the main loop now always sends it again (`raidle` in `Build\ahead.inc`).
+
+**Not fixed:** when the PC itself reads a bad sector, the card still stops answering, as with Promise's firmware.
 
 ## Not changed
 

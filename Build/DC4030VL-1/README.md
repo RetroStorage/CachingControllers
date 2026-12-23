@@ -4,6 +4,17 @@
 across a multiple of 8 GB. The build with E chip MD5 `1a284cfd...` doesn't, but a Windows driver can hang with it when it
 reads above 8 GB. This one fixes both (items 4 and 9 in `..\..\FW46_CHANGES.md`). DOS and the new BIOS work with either.
 
+**Since 2026-12-23** the card reads ahead when the PC reads in order (item 12 there), and a drive that refuses a command no longer stops it
+(item 13). The builds before that are otherwise the same.
+
+This build in the emulated card, for each of the six firmwares:
+
+- 48 of 48 general runs, up to 20 GB, and 12 of 12 runs that read in order with writes in between, up to 128 GB with a fast PC.
+- Reading in order past bad sectors, and with resets by the PC in the middle: pass.
+- Our Windows driver's code, in all three cache modes: pass.
+- `I13TEST` in the emulated PC, through our BIOS: pass.
+- Not tried again: Windows itself.
+
 Since 2026-12-22 the cache also keeps data that is read again (item 10 there). The last build of 2026-12-21 lacks that, but is
 otherwise the same.
 
@@ -21,8 +32,8 @@ LBA28, up to 128 GB. **It passes in the emulated card, and hasn't been tried on 
 
 | File | Use | MD5 |
 |---|---|---|
-| `DC4030VL-1 FW 2.3 LBA E (27C128).BIN` | even chip | 5ffe5ecbe2d687e8edea6fc1bff11403 |
-| `DC4030VL-1 FW 2.3 LBA O (27C128).BIN` | odd chip | 716a05a23989fdaf6da2ade2a8d55e93 |
+| `DC4030VL-1 FW 2.3 LBA E (27C128).BIN` | even chip | 8899e8d43bf61b6f38c48de1800fba12 |
+| `DC4030VL-1 FW 2.3 LBA O (27C128).BIN` | odd chip | ee8f051801cc36ed5dda19225347c8b2 |
 
 The card still reports version 2.3, so label the chips.
 

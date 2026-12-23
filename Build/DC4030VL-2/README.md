@@ -4,6 +4,20 @@
 across a multiple of 8 GB. The build with E chip MD5 `37b70e4a...` doesn't, but a Windows driver can hang with it when it
 reads above 8 GB. This one fixes both (items 4 and 9 in `..\..\FW46_CHANGES.md`). DOS and the new BIOS work with either.
 
+**Since 2026-12-23** the card reads ahead when the PC reads in order (item 12 there), and a drive that refuses a command no longer stops it
+(item 13). The builds before that are otherwise the same.
+
+This build in the emulated card, for each of the six firmwares:
+
+- 48 of 48 general runs, up to 20 GB, and 12 of 12 runs that read in order with writes in between, up to 128 GB with a fast PC.
+- Reading in order past bad sectors, and with resets by the PC in the middle: pass.
+- Our Windows driver's code, in all three cache modes: pass.
+- `I13TEST` in the emulated PC, through our BIOS: pass.
+- Not tried again: Windows itself.
+
+With a PC faster than any real one, some runs of 4.50 and 4.6 stop in an `F2h` or `F3h` command: 20 of 26 passed on 4.50 (22 of 26
+before the change) and 33 of 40 on 4.6 (34 of 40 before). The fault is older, and its cause isn't known.
+
 Since 2026-12-22 the cache also keeps data that is read again (item 10 there). The last build of 2026-12-21 lacks that, but is
 otherwise the same.
 
@@ -22,10 +36,10 @@ Built by `perl build_fw.pl "..\Origonal\promise-dc4030vl-2-lba-bios\Promise DC40
 
 | File | Use | MD5 |
 |---|---|---|
-| `DC4030VL-2 FW 4.50 LBA E (27C512).BIN` | even chip, 64 KB like the original | 9f45188b707df45910b47152dfbc3d34 |
-| `DC4030VL-2 FW 4.50 LBA O (27C512).BIN` | odd chip, 64 KB like the original | bd5c0e541d4768cfdfa796d876861319 |
-| `DC4030VL-2 FW 4.50 LBA E (27C128).BIN` | the same code, 16 KB | 5bc14ed470508354d6b1dd32688ce04e |
-| `DC4030VL-2 FW 4.50 LBA O (27C128).BIN` | the same code, 16 KB | 9196e3c869de98cae19e8933faee422d |
+| `DC4030VL-2 FW 4.50 LBA E (27C512).BIN` | even chip, 64 KB like the original | 39b9325e74f863323a423329bca1462d |
+| `DC4030VL-2 FW 4.50 LBA O (27C512).BIN` | odd chip, 64 KB like the original | 562e3a99e799458d0e143f5db5b31da1 |
+| `DC4030VL-2 FW 4.50 LBA E (27C128).BIN` | the same code, 16 KB | b581fc08cb33f28f8233345afb75da0a |
+| `DC4030VL-2 FW 4.50 LBA O (27C128).BIN` | the same code, 16 KB | 360dbe935a19fd8695e5bd183f5e139e |
 
 The original chips are 27C512, with the code in the top 16 KB and the rest blank. Burn the 27C512
 pair, or the 27C128 pair if the card's sockets and jumpers take 27C128s. Keep the original chips.
