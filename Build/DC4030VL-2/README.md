@@ -34,7 +34,7 @@ pair, or the 27C128 pair if the card's sockets and jumpers take 27C128s. Keep th
 ## What changed
 
 4.50 and 4.6 are the same code at the same addresses, apart from the version number and the start-up
-code above `7C00h`. So this is the EIDE4030Plus patch as it is (`..\FW46\fw46.asm`, explained in
+code above `7C00h`. So this is the EIDE4030Plus patch without item 11, a repair 4.50 doesn't need (`..\FW46\fw46.asm`, explained in
 `..\..\FW46_CHANGES.md`), put on 4.50 with its own start-up code left alone. All 59 checks on the
 original bytes passed.
 

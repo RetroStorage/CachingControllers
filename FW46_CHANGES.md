@@ -4,7 +4,7 @@
 the emulated card (`86Box/test/pctest`) and isn't yet tested on hardware. The patch
 source is `Build/FW46/fw46.asm`.
 
-**Only use the current build** (MD5s in `Build\FW46\README.md`). Every build before 2026-12-21 can hang on a cached write across a multiple of 8 GB (item 4). A Windows driver also needs item 9, which the current build has.
+**Only use the current build** (MD5s in `Build\FW46\README.md`). Every build before 2026-12-21 can hang on a cached write across a multiple of 8 GB (item 4). A Windows driver also needs item 9, which the current build has. Item 11 only matters on a card with bad memory.
 
 **Fourth build, 2026-12-20.** It adds items 4 to 7 below. Don't use the first three builds
 (E chip MD5 0736889f..., 7976d79c... and 5afd60e8...). The first build still read the wrong sector with the cache
@@ -194,6 +194,18 @@ so that path does the same. The code is in `Build\touch.inc`, shared by all six 
 - Cached reads take the same time as before. Uncached 64-sector reads take about 1% longer.
 - Moving the buffers right after the read, the obvious way, corrupts data: with a fast PC the interrupts nest and overflow the
   card's 250-byte stack.
+
+### 11. A failed cache memory test crashes the card (Promise's bug, 4.6 only)
+
+At power-on the card tests its cache memory (7EC1h-7FCAh). On an error, 4.50 jumps to `mov cx,8` / `jmp 1EE6h`, which blinks the LED
+8 times, pauses and repeats. In 4.6 the test is 20 bytes longer, so those two instructions start at 7FEEh and the reset vector at 7FF0h covers all but
+two bytes of them. The card runs into the leftovers and stops. The user sees a dead card and no code.
+**Fix:** the jump at 7F1Ch goes to a copy of the two instructions in the free area (`ramerr`). 4.50, 2.3 and 1.80 have this code intact, and the DC420's 1.3 has
+a different test with its own LED codes, so only the 4.6 build changes.
+
+In the emulated card with one memory bit stuck at 1, at four addresses above the first 6 KB: the original 4.6 and our earlier build stop at 7FF5h
+each time, and this build blinks 8 each time. A bad bit in the first 6 KB is caught by an earlier test, which blinks 4
+and always worked.
 
 ## Not changed
 

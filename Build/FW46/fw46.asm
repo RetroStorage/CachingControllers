@@ -16,6 +16,7 @@
 ;  6. A write that crosses a 128 MB boundary no longer hangs the card (see topslot).
 ;     A read miss blocks interrupts before it edits the cache lists. The originals skip the
 ;     block when the drive is busy, which can corrupt the lists.
+;  7. A failed cache memory test blinks the LED, as in 4.50. 4.6 runs garbage instead (see ramerr). 4.6 only.
 
         bits 16
         cpu 186
@@ -540,7 +541,23 @@ A_MOVE    equ 2334h
 A_ALLOC   equ 2109h
 %include "../touch.inc"
 
+%ifndef FW450
+; The cache memory test failed: blink the LED 8 times, pause, repeat. 4.50 has these two instructions
+; at 7FDAh. In 4.6 the test grew by 20 bytes, and the reset vector at 7FF0h covers all but the first
+; two bytes, so the CPU runs into B9 08 EA / 2C 7C / 00 F8 ... Uses no memory: it can't be trusted here.
+ramerr: mov cx, 8
+        jmp 1EE6h
+%endif
+
         times 7C00h-($-$$) db 0 ; (negative = stubs overflow the free area)
 %assign POS 7C00h
+
+%ifndef FW450
+;---------------------------------------------------------------- cache memory test failed
+;@expect 7F1C E9 CF 00
+        COPYTO 7F1Ch
+        jmp near ramerr         ; was jmp 7FEEh, which the reset vector covers
+        PADTO 7F1Fh
+%endif
 
         COPYTO 8000h

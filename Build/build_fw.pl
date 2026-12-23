@@ -36,7 +36,10 @@ spit("$dir/orig.bin", $orig);
 # Expectations
 my $src = slurp($asm);
 # checks in included patch files count too
-$src =~ s{^\s*%include\s+"([^"]+)"}{slurp("$dir/$1")}mge; my $bad = 0; my $nexp = 0;
+$src =~ s{^\s*%include\s+"([^"]+)"}{slurp("$dir/$1")}mge;
+# not the ones in an %ifndef NAME ... %endif block when the source defines NAME
+$src =~ s/^%ifndef $_\b.*?^%endif//msg for $src =~ /^%define\s+(FW\w+)/mg;
+my $bad = 0; my $nexp = 0;
 while ($src =~ /^\s*;\@expect\s+([0-9A-Fa-f]+)\s+([0-9A-Fa-f ]+?)\s*$/mg) {
     my ($a, $hex) = (hex $1, $2); $hex =~ s/\s+//g;
     my $want = pack('H*', $hex); my $have = substr($orig, $a, length $want);

@@ -72,10 +72,23 @@ static int      strict_irq; /* -I: C1h must interrupt after every sector; the or
 static int      mirror; /* logical drive 0 is mirrored */
 static int      fail_drive = -1; /* -F: this physical drive has gone bad */
 
+/* Bad sectors: one in every bad_mod, on one drive (or on all: -1). They can be written, but not read. */
+static uint32_t bad_mod;
+static int      bad_drive = -1, reset_1in, abort_1in;
+static long     n_part, n_full, n_resets, n_aborts;
+
+static int
+is_bad(int drive, uint32_t lba)
+{
+    return bad_mod && (bad_drive < 0 || drive == bad_drive) && lba % bad_mod == bad_mod / 2;
+}
+
 static int
 cb_read(void *ctx, int drive, uint32_t lba, uint8_t *buf)
 {
     (void) ctx;
+    if (is_bad(drive, lba))
+        return 1;
     if (drive == fail_drive)
         return 1;
     st_read(&disk, drive, lba, buf);
@@ -110,7 +123,7 @@ cb_log(void *ctx, int level, const char *line)
 }
 /* ---- PC side ------------------------------------------------------------ */
 
-static int      errors;
+static int      errors, got_n; /* sectors the PC got from the last read */
 static uint8_t  last_status, last_error;
 static uint32_t geo_h[4], geo_s[4], geo_c[4], geo_n[4];
 
@@ -231,6 +244,22 @@ end_status(const char *what)
     return 1;
 }
 
+/* The PC resets the card, as a driver does after a time-out. */
+static void
+pc_reset(void)
+{
+    tcard_outb(card, 8, 0x0c);
+    run_us(10);
+    tcard_outb(card, 8, 0x08);
+    run_us(10);
+    if (!wait_status(0x80, 0, 31000))
+        hang("BUSY after a reset by the PC");
+    tcard_inb(card, 7);
+    irq_level = 0;
+}
+
+static int stop_at = -1; /* the PC stops taking sectors after this many */
+
 /* Standard READ/WRITE SECTORS. Returns 1 if the card reported success. */
 static int
 std_rw(int drive, uint32_t lba, int count, uint8_t *buf, int write, int use_lba)
@@ -250,8 +279,11 @@ std_rw(int drive, uint32_t lba, int count, uint8_t *buf, int write, int use_lba)
         l = (uint8_t) t;
         h = (uint8_t) (t >> 8);
     }
+    got_n = 0;
     task(0, (uint8_t) count, s, l, h, dh, write ? 0x30 : 0x20);
     for (int i = 0; i < count; i++) {
+        if (!write && i == stop_at)
+            return 1;
         if (write) {
             if (!wait_status(0x88, 0x08, 5000)) {
                 if (!(tcard_inb(card, 8) & 0x81))
@@ -272,6 +304,7 @@ std_rw(int drive, uint32_t lba, int count, uint8_t *buf, int write, int use_lba)
                 return 0;
             }
             get_sector(buf + i * 512);
+            got_n++;
         }
     }
     return 1;
@@ -281,9 +314,12 @@ std_rw(int drive, uint32_t lba, int count, uint8_t *buf, int write, int use_lba)
 static int
 lin_rw(int drive, uint32_t lba, int count, uint8_t *buf, int write)
 {
+    got_n = 0;
     task((uint8_t) count, (uint8_t) lba, (uint8_t) (lba >> 8), (uint8_t) (lba >> 16), (uint8_t) (lba >> 24), (uint8_t) (drive << 4),
          write ? 0xc1 : 0xc0);
     for (int i = 0; i < count; i++) {
+        if (!write && i == stop_at)
+            return 1;
         if (write) {
             if (!wait_status(0x88, 0x08, 5000)) {
                 if (tcard_inb(card, 8) & 1)
@@ -305,6 +341,7 @@ lin_rw(int drive, uint32_t lba, int count, uint8_t *buf, int write)
                 return 0;
             }
             get_sector(buf + i * 512);
+            got_n++;
         }
     }
     return 1;
@@ -478,9 +515,17 @@ random_io(int proto, int ops)
             ok = proto == 2 ? lin_rw(drive, lba, n, buf, 1) : std_rw(drive, lba, n, buf, 1, proto);
             wr += (uint32_t) n;
         } else {
+            int brk = 0;
+
+            if (n > 1 && ((reset_1in && !rnd((uint32_t) reset_1in)) || (abort_1in && !rnd((uint32_t) abort_1in)))) {
+                brk     = 1;
+                stop_at = (int) rnd((uint32_t) n);
+            }
             memset(buf, 0xee, (size_t) n * 512);
             ok = proto == 2 ? lin_rw(drive, lba, n, buf, 0) : std_rw(drive, lba, n, buf, 0, proto);
-            for (int s = 0; ok && s < n; s++) {
+            stop_at = -1;
+            for (int s = 0; s < got_n; s++) {
+
                 uint32_t a = lba + (uint32_t) s;
                 int      p = place(drive, &a);
                 int      e = errors;
@@ -494,7 +539,37 @@ random_io(int proto, int ops)
                 if (errors != e)
                     break;
             }
-            rd += (uint32_t) n;
+            rd += (uint32_t) got_n;
+            if (!ok && bad_mod) { /* only right when a bad sector was asked for */
+                int hit = 0;
+
+                int ls = card->ram[0x9c - (card->cfg.chip == TC_ST300ALI ? 0x80 : 0)]; /* it reads whole cache lines */
+
+                for (int s = -(int) (lba % (uint32_t) ls); s < n + ls - 1; s++) {
+                    uint32_t a = lba + (uint32_t) s;
+                    int      p = place(drive, &a);
+                    if (is_bad(p, a) && !(mirror && ld_next[drive] >= 0)) {
+                        hit = 1;
+                        if (s >= 0 && got_n > s && !st_find(&shadow, ((uint64_t) p << 32) | a, 0))
+                            fail("sector %u is bad, but the PC got data for it", a);
+                    }
+                }
+                if (hit) {
+                    ok = 1;
+                    if (got_n)
+                        n_part++;
+                    else
+                        n_full++;
+                }
+            }
+            if (brk && ok) {
+                run_us(rnd(3) ? rnd(1200) : rnd(30));
+                if (reset_1in) {
+                    pc_reset();
+                    n_resets++;
+                } else
+                    n_aborts++;
+            }
         }
         if (!ok)
             fail("%s %s drive %d sector %u count %d: status %02X error %02X", pname[proto], write ? "write" : "read", drive, lba, n,
@@ -508,6 +583,10 @@ random_io(int proto, int ops)
     }
     flush();
     check_disk();
+    if (bad_mod)
+        printf("  bad sectors: %ld reads ended in an error, %ld of them after some good sectors\n", n_part + n_full, n_part);
+    if (n_resets || n_aborts)
+        printf("  reads broken off: %ld by a reset, %ld by a new command\n", n_resets, n_aborts);
     printf("  %-15s %s: PC read %u / wrote %u sectors; drives read %u / wrote %u, %u drive errors\n", pname[proto],
            errors == before ? "pass" : "FAIL", rd, wr, card->n_rd - d0, card->n_wr - w0, card->n_err - e0);
     if (!no_data(0, 0, 0, 0, 0, 0xa0, 0xff) || (tcard_inb(card, 1) & ~4) || tcard_inb(card, 2))
@@ -628,6 +707,9 @@ usage(void)
          "  -n N       commands per test (default 400)\n"
          "  -a SECTOR  keep all random addresses near this sector\n"
          "  -F N       physical drive N fails\n"
+         "  -b N       one sector in N can't be read (-B D: only on physical drive D)\n"
+         "  -R N       the PC resets the card in the middle of one read in N\n"
+         "  -A N       the PC gives a new command in the middle of one read in N\n"
          "  -x SEED -f -i -v -l N -t MS -T MS   as in pctest");
     exit(2);
 }
@@ -670,6 +752,10 @@ main(int argc, char **argv)
             case 'n': ops = atoi(argv[i]); break;
             case 'a': only = (uint32_t) strtoul(argv[i], 0, 0); break;
             case 'F': fail_drive = atoi(argv[i]); break;
+            case 'b': bad_mod = (uint32_t) strtoul(argv[i], 0, 0); break;
+            case 'B': bad_drive = atoi(argv[i]); break;
+            case 'R': reset_1in = atoi(argv[i]); break;
+            case 'A': abort_1in = atoi(argv[i]); break;
             case 'x': seed = (uint32_t) strtoul(argv[i], 0, 0); break;
             case 'l': loglev = atoi(argv[i]); break;
             case 't': trace_ms = strtod(argv[i], 0); break;

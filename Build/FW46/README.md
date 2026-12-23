@@ -4,6 +4,9 @@
 across a multiple of 8 GB. The build with E chip MD5 `bbc0b466...` doesn't, but a Windows driver can hang with it when it
 reads above 8 GB. This one fixes both (items 4 and 9 in `..\..\FW46_CHANGES.md`). DOS and the new BIOS work with either.
 
+**Since 2026-12-23** a card with bad cache memory blinks its LED instead of crashing at power-on (item 11 there). Nothing else changed, so the
+build before it (E chip MD5 `f153a9ad...`) is fine on a card with good memory.
+
 Since 2026-12-22 the cache also keeps data that is read again (item 10 there). The last build of 2026-12-21 lacks that, but is
 otherwise the same.
 
@@ -13,6 +16,10 @@ All six patched firmwares were tested in the emulated card after that change:
 - 12 of 12 runs of our Windows driver's code.
 - **Known limit:** with a slow card CPU (12 MHz) and a PC faster than any real one, 3 of 32 runs hang or return wrong data. It was
   4 of 32 without the change, so the fault is older. The cause isn't known.
+  On 2026-12-23 it also showed at 16 MHz (2 of 6 runs, an `F3h` write that never starts), in this build and the one before it alike.
+  At 20 MHz 6 of 6 passed. This card's CPU is rated 20 MHz, but may really run at 16 (32 MHz oscillator, halved).
+
+The memory-test build of 2026-12-23 passed 60 of 60 general runs.
 
 The other test counts below are from earlier builds.
 Byte 43h of the image is now `L`, which tells the new BIOS (`..\..\BIOS`) that the card is patched.
@@ -34,11 +41,11 @@ by `perl ..\build_fw.pl ... FW46\fw46.asm "FW46\FW 4.6 LBA"`. The change list is
 
 | File | MD5 |
 |---|---|
-| `FW 4.6 LBA E (27C128).BIN` (even, 16 KB) | f153a9adb1a2cad5cff12cf0a34e0dfb |
-| `FW 4.6 LBA O (27C128).BIN` (odd, 16 KB) | 34fca700a897b1e8cc9c40fc763a2bc7 |
-| `FW 4.6 LBA (32K image).BIN` (interleaved, for reference) | 9366e4b0d8ca2cc7d2f2f12467c62ad3 |
+| `FW 4.6 LBA E (27C128).BIN` (even, 16 KB) | 17d5b96d448db0d5966684d51a77731d |
+| `FW 4.6 LBA O (27C128).BIN` (odd, 16 KB) | 44246b79f45be9ee7f8d2b1f9f691fa5 |
+| `FW 4.6 LBA (32K image).BIN` (interleaved, for reference) | cd2f5508d31efa98558cd8c53ec3bea3 |
 
-- 861 bytes changed in 74 places. Every original byte that was replaced was
+- 868 bytes changed in 76 places. Every original byte that was replaced was
   checked against the original first.
 - New code at 6500h, in space that was empty.
 - Word checksum fixed (0000h), reset vector unchanged. Version still reads 4.6 / type 43h.

@@ -116,6 +116,34 @@ for my $t (@want) {
     $call->($$vic[0] + 4, 4, $r{keepchk});
     # Read retry after a drive error: put the "previous line" pointer back too
     $call->($$sv[0], 6, $r{st_save}); $call->($$rs[0], 6, $r{st_rest});
+
+    # --- streaming reads (fw_stream.asm) ---------------------------------------
+    # Not on the ST300ALI: its registers work differently, and nothing can test it.
+    if ($c->{chip} != 2) {
+        my %s; my $at = ($e{ORG_NEW} + length($new) + 15) & ~15;
+        my ($in) = $find->('drive loop', qr/\x53\x51\x55\x56\xbf..\x8b\x2e(..)(\xc6\x06(..)\x01)\x80\x7d\x05\x00\x74/, 1); $s{V_FIRST} = $v->($$in[4]); my $atin = $$in[0] + 11;
+        my ($fi) = $find->('send loop', qr/\x5e\x5d\x59\x5b(\x8b\x54\x12)\x02\xd5\x4d\x74\x05\xe8(..)\xeb/, 1); $s{F_HSMID} = $rel->($$fi[0] + 15, $$fi[3]); my $atfi = $$fi[0] + 4;
+        die "$t: host set-up\n" if substr($orig, $s{F_HSMID}, 2) ne "\x8a\x26" || substr($orig, $s{F_HSMID} + 13, 1) ne "\xc3";
+        $s{V_HSMID} = $v->(substr($orig, $s{F_HSMID} + 2, 2)); die "$t: host set-up\n" if substr($orig, $s{F_HSMID} + 12, 1) ne "\xde";
+        my ($dr) = $find->('drive read', qr/\xb4\x20\xe8..\x72.(\x8a\x45\x01\x88\x05)\x8b\x54\x12\x02\xd5\xe8..\xe8(..)\x72.\xe8(..)\x72.\xfa\xc6\x06(..)\x00\x89\x16(..)\xfb\x80\x3e(..)\x01.{58,66}?\xa8\x01\x75.(\xfe\x0d\x75(.)\x80\x0e(..)\x01)\x53\x8b\x5d\x06/, 1);
+        my $atdr = $$dr[0] + 7; my $atwt = $$dr[0] + 20; $s{F_IRQW} = $rel->($atwt + 3, $$dr[3]);
+        $s{F_DRQW} = $rel->($atwt + 8, $$dr[4]); @s{qw(R_COL R_PAGE V_READ)} = map { $v->($_) } @$dr[5, 6, 10]; my $atnx = $$dr[0] + $$dr[1] - 13;
+        die "$t: drive read\n" if $v->($$dr[7]) != $s{V_FIRST} || substr($orig, $atnx, 3) ne "\xfe\x0d\x75" || $atnx + 4 + unpack('c', $$dr[9]) != $atwt;
+        my ($sl) = $find->('send step', qr/\xfe\xc5\x42\x3a\x2e(..)\x75.\x8b\x74\x0c\x8b\x54\x12\x32\xed\x43\x43\x81\xe3\xfe\x1f\x75\x04\xff\x06(..)\xf6\x06(..)\x08\x75\x0a\xf6\x06(..)\x08\x74\xf2\xe9(..)\x0b\xed\x74.\xff\x0e(..)/, 1);
+        @s{qw(V_SPL V_TAG R_DONE V_DC V_LEFT)} = map { $v->($_) } @$sl[2, 3, 4, 5, 7]; $s{F_HOSTAB} = $rel->($$sl[0] + $$sl[1] - 8, $$sl[6]);
+        die "$t: tag\n" if $s{V_TAG} != $v->($$in[2]); die "$t: abort\n" if substr($orig, $s{F_HOSTAB}, 6) ne "\xc6\x06" . w16($e{R_CTL}) . "\x3e\xe9";
+        my ($hh) = $find->('cache lines', qr/\x8b\xbc(..)\x0b\xff\x74.\x39\x45\x10/, undef); $s{T_HASH} = $v->($$hh[2]);
+        spit("$w/target.inc", slurp("$w/target.inc") . "; streaming reads\n" . sprintf("%-9s equ 0%04Xh\n", 'ORG_STR', $at) . sprintf("%-9s equ 0%04Xh\n", 'RAM_STR', $c->{ram}) . join('', map { sprintf "%-9s equ 0%04Xh\n", $_, $s{$_} } sort keys %s));
+        system($nasm, '-f', 'bin', "-I$w/", '-o', "$w/fw_str.bin", '-l', "$w/fw_str.lst", "$here/fw_stream.asm") == 0 or die "nasm\n";
+        my $str = slurp("$w/fw_str.bin"); die "$t: too big\n" if $at + length($str) > $lim; my ($init, $begin, $wait, $next, $fin) = unpack 'v5', $str;
+        # the RAM must not be used by the original
+        for my $a ($c->{ram} .. $c->{ram} + 15) { my $p = quotemeta w16($a); die sprintf "%s: RAM %04X is in use\n", $t, $a if $orig =~ /(?:[\x80-\x8b\xc6\xc7\xf6\xf7\xfe\xff\x00-\x3b][\x06\x0e\x16\x1e\x26\x2e\x36\x3e]|[\xa0-\xa3])$p/s }
+        substr($fw, $at, length $str) = $str; $new .= "\0" x ($at - $e{ORG_NEW} - length $new) . $str;
+        $call->($atin, 5, $init); $call->($atfi, 3, $fin); $call->($atdr, 5, $begin); $call->($atwt, 3, $wait); substr($fw, $atwt + 5, 5) = "\xeb\x03\x90\x90\x90";
+        $call->($atnx, 3, $next); substr($fw, $atnx + 3, 6) = "\x75" . chr(($atwt - $atnx - 5) & 255) . "\xeb\x02\x90\x90";
+        printf "   streaming reads: %d bytes at %04X\n", length $str, $at;
+    }
+
     substr($fw, 0x5FFF, 1) = "\0"; substr($fw, 0x5FFF, 1) = chr((-sum8($fw)) & 255);
     printf "   firmware: %d places patched, %d bytes of new code at %04X, %d bytes left\n", $n, length $new, $e{ORG_NEW}, $lim - $e{ORG_NEW} - length $new;
     substr($img, 0xA000) = $fw;

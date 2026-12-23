@@ -217,6 +217,7 @@ Built on 2026-12-22, in `Tekram\`. `Tekram\README.md` has the files, MD5s, limit
 - **Drives up to 128 GB,** in the firmware, the BIOS and the setup utility. Drives up to 4 GB keep their geometry.
 - **Emulator only.** The DC-680T's firmware hasn't run at all.
 - **The ISA and VLB chips have different registers,** going by the ROMs, so don't swap the ISA and VLB files. The VLB build is from BusLogic's V2.05, for the BA69C10. It should suit Tekram's TRM680C cards too, if that's the same chip. Tekram's own DC-680C V2.09 would confirm it.
+- **Uncached reads stream** in the DC-600C, DC-600CF and DC-680CD files: the first sector reaches the PC after 0.8 ms instead of 7.7, and 64 sectors take 9.3 ms instead of 11.5 (emulator, quick drive). Not in the DC-680T's.
 - **Bugs found in Tekram's firmware and fixed:** the cache could return a wrong sector (rare), a mirror could hang or lose data when its first drive died, and the 16K cache line never worked.
 - **Not covered:** the 1.x cards (DC-600B, DC-600T, and the older DC-680T ROMs), which run a different program.
 
@@ -395,6 +396,7 @@ Built on 2026-12-22, in `Tekram\`. `Tekram\README.md` has the files, MD5s, limit
   - Almost everything is in the reset and start-up code (`7C00h`–`7FFFh`). At reset, 4.6 reads port `02h` and later tests bit 6 of it. That's probably a jumper or board-revision bit, so one firmware can set up both boards.
   - Outside that: the version byte (`42h`: 05h → 06h), the first two bytes (the checksum fix), and two jump targets into the moved start-up code (`2E77h`, `2E7Eh`).
 - The addressing is the same as 4.50: LBA (28-bit) and CHS.
+- **Bad cache memory crashes 4.6 at power-on.** 4.50 blinks the LED 8 times instead. Our LBA build repairs it.
 
 **Hardware:** the IDE connector's DMA pins (21 DMARQ, 29 DMACK) don't seem to be connected to anything (checked by Douglar), so the drive side is PIO only. MWDMA2 and UDMA33 aren't possible without rewiring the card.
 
