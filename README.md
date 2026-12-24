@@ -14,6 +14,7 @@ driver for the Promise cards, and emulators that run the cards' real firmware.
 | [BIOS](BIOS/README.md) | One new host BIOS for those six cards, written from scratch, with a setup screen and a transfer rate test |
 | [Win95](Win95/Driver/README.md) | Windows 95/98 driver for those cards with the patched firmware, up to 128 GB |
 | [Tekram](Tekram/README.md) | Firmware and BIOS patches for the Tekram DC-600C/CF/CD and DC-680C/CD/T and their BusLogic twins, and an emulator for them |
+| [ATronics](ATronics/README.md) | Firmware and BIOS patches for the ATronics VL-CACHE (DTC DTC2177), and an emulator for it |
 | [CHIPS.md](CHIPS.md) | The chips on these cards: what each one does, its registers, and how sure we are |
 | [86Box](86Box/README.md) | The Promise cards emulated: a device for 86Box, and `pctest`, which tests a ROM without a PC |
 | [NOTES.md](NOTES.md), [PLAN.md](PLAN.md) | The first findings and the plan, from before the work started |
@@ -27,6 +28,7 @@ Each card's README says which file goes in which chip, with its MD5. Read it bef
 
 | Card | Files |
 |---|---|
+| ATronics VL-CACHE (DTC DTC2177) | [ATronics/ROM](ATronics/ROM/), see [ATronics](ATronics/README.md) |
 | Promise DC200 | [Build/DC200](Build/DC200/) |
 | Promise DC420 | [Build/DC420](Build/DC420/) |
 | Promise DC4030VL | [Build/DC4030VL](Build/DC4030VL/) |
@@ -46,10 +48,12 @@ Run these in Git Bash from the top folder. The ROMs need [NASM](https://www.nasm
 
     bash Build/build_all.sh             # all six Promise firmwares
     perl Tekram/src/build_tk.pl all     # the four Tekram ROMs
+    perl ATronics/src/build_at.pl       # the VL-CACHE's firmware and BIOS
     cd BIOS && perl build_bios.pl       # the Promise BIOS and CACHESET.COM
     bash Win95/Driver/build.sh          # the Windows driver: Open Watcom 2.0
     bash 86Box/test/build.sh            # pctest: MSYS2's UCRT64 gcc
     bash Tekram/emu/build.sh            # the Tekram emulator: the same gcc
+    bash ATronics/emu/build.sh          # the VL-CACHE emulator: the same gcc
 
 For the 86Box device, apply `86Box/device/86box-promise-cache.patch` to 86Box commit b9b4e10.
 
@@ -62,4 +66,4 @@ CC0 1.0: public domain. See [LICENSE](LICENSE). Two parts are GPL version 2 or l
 - **`BIOS/`** and the programs built from it, `PCBIOS` and `CACHESET.COM` in `deploy/`
 - **`86Box/device/`**, which is part of 86Box
 
-The patched ROMs in `Build/` and `Tekram/ROM/` still contain the card makers' code, which isn't ours to license. Only our changes are CC0.
+The patched ROMs in `Build/`, `Tekram/ROM/` and `ATronics/ROM/` still contain the card makers' code, which isn't ours to license. Only our changes are CC0.

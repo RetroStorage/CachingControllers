@@ -1,0 +1,38 @@
+-p bsBS
+-p bsBS -f
+-p bsBS -s 400,0,300
+-p bsBS -s 400,300,300,200 -l
+-p bsBS -g 0 -r 4096,1024
+-p bsBS -g 3 -r 16384,16384 -s 1000
+-p bsBS -g 2 -r 1024
+-p bsBS -o 2
+-p bsBS -m 0x10
+-p bsBS -n 120 -o 1 -s 400,0,300
+-p bsBS -I 8 -E 8 -s 400,0,300 -r 1024
+-p bsBS -I 2 -E 4 -r 1024 -n 700
+-p bsBS -b 300
+-p bsBS -b 300 -q
+-p bsBS -R 5
+-p bsBS -R 5 -f
+-p bsBS -Z -i -n 40
+-p bsBS -Y -n 60 -s 400,0,300
+-p bsBS -o 12 -s 400,0,300
+-p bsBS -o 12 -s 400,0,300 -b 3000 -w
+-p bsBS -o 12 -s 400,0,300 -b 3000 -w -q -H
+-p bsBS -o 13 -s 400,0,300 -b 3000 -w -n 150
+-p bsBS -s 131072
+-p bsBS -s 131072,0,131072
+-p bsBS -s 131072,131072,131072,131072 -l
+-p bsBS -s 40000,0,8000 -g 0 -r 1024
+-p bsBS -s 8400,8500,20000,300 -l
+-p bsBS -s 131072,0,60000 -g 3 -r 16384,16384
+-p bsBS -s 131072,0,60000 -o 1 -n 120
+-p bsBS -s 131072,0,60000 -o 2
+-p bsBS -s 131072,0,60000 -o 12
+-p bsBS -s 131072,0,60000 -o 12 -b 3000 -w
+-p bsBS -s 131072,0,60000 -o 13 -b 3000 -w -n 150
+-p bsBS -s 131072,0,60000 -Y -n 60
+-p bsBS -s 131072,0,60000 -b 300
+-p bsBS -s 131072,0,60000 -b 300 -q -o 1 -n 150
+-p bsBS -s 131072,0,60000 -R 5 -f
+-p bsBS -s 131072 -r 1024 -a 268434000 -n 1500 -I 5 -E 5

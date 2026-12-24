@@ -31,7 +31,7 @@ the firmware sets.
 | ST300ALI | Tekram DC-680T | Everything, first generation, VLB |
 | Tekram TRM600C, BusLogic BA65C10 | DC-600C, DC-600CF, DC-600CD | Everything, second generation, ISA |
 | Tekram TRM680C, BusLogic BA69C10 | DC-680C, DC-680CD | Everything, second generation, VLB |
-| ATronics IDEC-2020L | VL-CACHE, VL-CACHE+ | Unknown. Our DTC2177 ROM is only half of the firmware |
+| ATronics IDEC-2020L | VL-CACHE, VL-CACHE+ | Everything, VLB. Runs a version of Tekram's first-generation firmware |
 
 ## How fast is the drive side?
 
@@ -41,6 +41,7 @@ the firmware sets.
 |---|---|
 | Promise, all | None that we recognise. Four start-up values are unexplained (see "Start-up table") |
 | DC-680T (1.50 and 2.02), DTC2277 1.40 | **Measures the bus clock at start-up** with one timed transfer, then sets two timing bits for the drives |
+| VL-CACHE (DTC2177) 4.21 | None that we recognise. The bus clock isn't measured |
 | DC-600B, DC-600T | Fixed: both timing bits for some transfers, only 02h for others |
 | DC-600C, DC-600CF, DC-600CD, DC-680C, DC-680CD | Fixed. 2.02 leaves a timing bit off that 2.05, 2.06 and 2.09 have on |
 
@@ -166,11 +167,46 @@ it at another address.
 | Drive registers, cable 1 and 2 | D000h, D020h | D000h, D020h |
 | Window on the sector | D070h, 8 bits | D070h, 16 bits |
 
-**One surprise in the firmware:** the DC-680T's 1.50, the DTC2277's 1.40 and every 2.0x version have a routine that shortens a read of 32 or more
+## ATronics IDEC-2020L
+
+From the VL-CACHE's (DTC2177) firmware 4.21, complete since 2026-12-23. The chip does the same job as the ST300ALI, with other registers.
+Drive and PC registers are one byte apart, as on the IDE bus itself.
+
+| Address | What | |
+|---|---|---|
+| C000h | Page (512 bytes) in cache memory, a word; writing it starts the engine | K |
+| C002h | Layout, set before each page: 80h = 32-bit, 0 = 16-bit | I |
+| C003h | Status for the PC: bit 0 interrupt, 1 error, 4 finished. The EEPROM's lines: 7 select, 6 clock, 2 data | K |
+| C004h | Engine: from where to where, see below. Bit 0 also toggles in the error blinking | K |
+| C005h | ROM address and ports, from the jumpers | K |
+| C006h | Bit 3: 32-bit data for the PC. Bits 0-1: set for a 33 MHz bus ("Optimized for" in the setup) | I |
+| C007h, C008h, C009h | Written at start-up: 0, 40h then 0Ah, 15h. Bit 6 of C008h is also pulsed after the CPU has used the cache memory | G |
+| D000h-D007h, D086h | Drive registers and 3F6h, bus 1. Bus 2: D100h-D107h, D186h | K |
+| D200h-D207h | The PC's registers 1F0h-1F7h | K |
+| D280h | The cache memory for the CPU, 8 bits; moves on by itself | K |
+| D300h | Written while the CPU copies; perhaps a refresh | G |
+| E000h r | Bit 3 engine done, bit 0 EEPROM data, bit 2 perhaps memory parity | K, parity G |
+| F000h r | Bit 3 interrupt from bus 1, bit 2 from bus 2; the rest are jumpers | K |
+
+| C004h | Moves |
+|---|---|
+| BEh / FEh | CPU writes / reads the sector |
+| 9Ch | from the PC |
+| DCh / DDh | to the PC / the last sector |
+| A8h / A4h | from the drive on bus 1 / 2 |
+| E8h / E4h | to the drive on bus 1 / 2 |
+
+- **The cache memory is laid out for 32-bit data.** The commands B2h (read) and B3h (write) use it as it is. For the normal commands (20h,
+  21h, 30h, 31h) the CPU has to rearrange each sector, about 2.5 KB of single-byte copying. At 12 MHz that's an estimated 5 to 6 ms a sector, or about 100 KB/s.
+- **If anything sets the drives' timing, it's C007h, C008h or C009h** (G).
+- **It looks closest to the ST100AII, the ISA chip** (G): both have the drive and PC registers one byte apart, and in both, writing the page register starts the engine. The
+  ST300ALI has its registers two apart and separate start registers. That fits a branch off the ISA hardware, with early Tekram firmware. Nothing we have proves which came first.
+
+**One surprise in the Tekram firmware:** the DC-680T's 1.50, the DTC2277's 1.40, the VL-CACHE's 4.21 and every 2.0x version have a routine that shortens a read of 32 or more
 sectors when the PC asks for it from the start of a drive for the sixth or seventh time in a row. The PC gets 4/7 (1.x) or 3/5 (2.0x) of the data and
 no error. The card's own INT 13h accepts that, so a disk benchmark shows a rate up to 1.75 times too high. We can't see another use for it. **Don't trust an
 old benchmark result from these cards.** The 1.x versions do it only when the card's INT 13h is in use. The 2.0x versions don't check that. Our patched
-Tekram ROMs of 2026-12-23 no longer do it.
+Tekram ROMs of 2026-12-23 and our VL-CACHE firmware 4.30 no longer do it.
 
 ## What a real card could settle
 

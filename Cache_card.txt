@@ -6,7 +6,7 @@ FW addr = firmware addressing. BIOS addr = INT 13h addressing. ? = unknown.
 Card                     Bus  Secondary names        CPU    IDE chip   ware addr Vers. addr
 -------------------------------------------------------------------------------------------
 ATronics ISA-CACHE       ISA  -                      188-12 IDEC-2020L ?    ?    ?     ?
-ATronics VL-CACHE        VLB  DTC DTC2177            188-12 IDEC-2020L 4.10 ?    1.10  ECHS
+ATronics VL-CACHE        VLB  DTC DTC2177            188-12 IDEC-2020L 4.21 CHS  1.10  ECHS
                               ATronics CPDC200BRC
 ATronics VL-CACHE+       VLB  DTC DTC2277            188-12 IDEC-2020L ?    ?    ?     ?
                               ATronics CPDC200BRC

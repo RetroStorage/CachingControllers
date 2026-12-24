@@ -15,6 +15,7 @@ Origonal/*
 *.MPD
 obj/
 Tekram/src/work/
+ATronics/src/work/
 86Box/tree/
 86Box/vms/*/
 *.log
@@ -22,3 +23,4 @@ Tekram/src/work/
 !deploy/*
 !Build/*/*LBA*.BIN
 !Tekram/ROM/*.bin
+!ATronics/ROM/*.bin

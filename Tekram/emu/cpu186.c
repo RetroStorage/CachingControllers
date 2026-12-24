@@ -736,10 +736,23 @@ again:
             CYC(5);
             break;
 
+        case 0x0f: /* 386: conditional jumps with 16-bit distance */
+            if (!c->is386)
+                goto bad;
+            op = fetch8(c);
+            if ((op & 0xf0) != 0x80)
+                goto bad;
+            a = fetch16(c);
+            if (cond(c, op & 15)) {
+                c->ip += a;
+                CYC(6);
+            }
+            break;
         case 0x66:
             if (!c->is386)
                 goto bad;
             op = fetch8(c);
+        next386:
             if (op == 0xf3) {
                 rep = 1;
                 op  = fetch8(c);
@@ -751,8 +764,11 @@ again:
             if (op != 0x6d && op != 0x6f)
                 goto bad;
             for (int n = rep ? CX : 1; n > 0; n--)
-                for (int k = 0; k < 2; k++)
+                for (int k = 0; k < 2; k++) {
+                    c->wide = (uint8_t) (k + 1);
                     string_op(c, op, (ovr >= 0) ? ovr : C186_DS, 0);
+                }
+            c->wide = 0;
             if (rep)
                 CX = 0;
             break;
@@ -770,6 +786,11 @@ again:
             goto again;
         case 0xf3:
             rep = 1;
+            if (c->is386 && c->rb(c->ctx, (((uint32_t) c->s[C186_CS] << 4) + c->ip) & 0xfffff) == 0x66) { /* F3 66 is the same as 66 F3 */
+                fetch8(c);
+                op = fetch8(c);
+                goto next386;
+            }
             goto again;
 
         case 0x27:

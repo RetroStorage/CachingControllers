@@ -27,6 +27,7 @@ typedef struct cpu186 {
     uint8_t  shadow;   /* STI, MOV SS, POP SS: one more instruction before INTR */
     uint8_t  ud;       /* 1 = unknown opcodes take vector 6 */
     uint8_t  is386;    /* 1 = 66h works in front of INS, OUTS and the flag instructions */
+    uint8_t  wide;     /* 1, 2: inw or outw is the low or high half of a 32-bit INS or OUTS */
     int32_t  cycles;   /* left in this slice */
 
     void    *ctx;

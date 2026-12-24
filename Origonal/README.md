@@ -15,6 +15,8 @@ with the folder spelled `Origonal`). Each build checks the bytes it replaces and
 |  | `Promise DC200/dc200/v1.80/dc200_o_r180.bin` | a5508f2b7fafb809b8817345ae0a7483 |
 | DC420 | `dc420roms/DC420 Firmware E.BIN` | f8c6477066062ae2346510545d801024 |
 |  | `dc420roms/DC420 Firmware O.BIN` | 25bb71b2444dd2d98a1960be55285fe5 |
+| VL-CACHE (DTC2177) | `data-technology-corporation-dtc2177a/2177 firmware 4.10.BIN` | 83c66e6b3d7080343e4e6f7eabcc1e6a |
+|  | `data-technology-corporation-dtc2177a/2177 bios 1.10.BIN` | 9cb20493b4f0b7163fadfe6956536f19 |
 | DC-600CF, DC-600CD | `tekram-dc-600cf/DC600CF.FRM` | e66a9a44789f3be0c8d70839d4787a2b |
 | DC-600C | `tekram-dc-600c/Tekram_DC600C_202.bin` | a78b1388f42e3eaf49019006ed003c72 |
 | DC-680CD, DC-680C | `buslogic-bt-410cd/Buslogic BT-410a BIOS v2.05.BIN` | 2e67bc543a3919e5e83ff65fba0789e0 |

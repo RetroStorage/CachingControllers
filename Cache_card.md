@@ -17,7 +17,7 @@ Each row gives the newest BIOS and firmware we have for that card. Older version
 | Card | Bus | Secondary names | CPU | Osc | IDE chip | Firmware | Firmware addressing | Firmware patch | BIOS | Legacy BIOS | BIOS patch |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | ATronics ISA-CACHE | ISA | - | 188-12 | 32 MHz | ATronics IDEC-2020L | Unknown | Unknown | No | Unknown | Unknown | No |
-| ATronics VL-CACHE | VLB | DTC DTC2177, ATronics CPDC200BRC | 188-12 | 32 MHz | ATronics IDEC-2020L | 4.10 | Unknown | No | V1.10 | ECHS | No |
+| ATronics VL-CACHE | VLB | DTC DTC2177, ATronics CPDC200BRC | 188-12 | 32 MHz | ATronics IDEC-2020L | 4.21 | CHS | Built | V1.10 | ECHS | Built |
 | ATronics VL-CACHE+ | VLB | DTC DTC2277, ATronics CPDC200BRC | 188-12 | 32 MHz | ATronics IDEC-2020L | Unknown | Unknown | No | Unknown | Unknown | No |
 | Promise DC2030 | ISA | Promise DriveCache | 186-12 | 25 MHz | Cirrus Logic CL-SH265 | Unknown | Unknown | No | Unknown | Unknown | No |
 | Promise DC2031 | ISA | Promise DriveCache | 186-12 | 25 MHz | Cirrus Logic CL-SH265 | Unknown | Unknown | No | Unknown | Unknown | No |
@@ -154,7 +154,7 @@ Most of these cards are one design that grew over time. The IDE chip shows the g
 | **1991-93:** 80188 or 80186 | ST100AII or TRM168: Tekram DC-600B, DC-600T | ST200AEI: Tekram DC-620B | ST300ALI: Tekram DC-680T |
 | **1993 on:** 80286, "Green Cache" | TRM600C or BA65C10: Tekram DC-600C, DC-600CF, DC-600CD | - | TRM680C or BA69C10: Tekram DC-680C, DC-680CD |
 
-- **Not in the family:** the ATronics cards (DTC2177 and DTC2277) are ATronics designs. The Datacare 074012A is built from plain logic chips, so it may be an older Datacare design.
+- **Not in the family:** the ATronics cards (DTC2177 and DTC2277) have ATronics' own chip, but the VL-CACHE runs a version of Tekram's first-generation firmware (see its section). The Datacare 074012A is built from plain logic chips, so it may be an older Datacare design.
 - **Datacare came first on the labels:** the ROMs on the DC-600B and DC-620B say "1991 Datacare International", and the DC-600T's say "1992 Tekram".
 
 ### What the model letters mean
@@ -231,12 +231,24 @@ Built on 2026-12-22, in `Tekram\`. `Tekram\README.md` has the files, MD5s, limit
 ## ATronics VL-CACHE
 
 - **32-bit VLB card**, full name ATI-IDEAL VL-CACHE, also sold as the DTC DTC2177. The Retro Web calls it the DTC2177A. The board is printed CPDC200BRC. The name match: this card's firmware calls itself "IDEal VL Cache Controller", and Total Hardware 99 describes the VL-CACHE as a VLB card with two IDE connectors and no floppy. DTC is Data Technology Corporation. It has an Intel 80188-12 and an ATronics IDEC-2020L chip.
+- **New ROMs: firmware 4.30 and BIOS 1.20 for LBA up to 128 GB.** Tested in an emulator, not on a card yet. Files, limits and the bugs they fix: [ATronics](ATronics/README.md). The rest of this section is about the original ROMs.
 - **ROM set:** `data-technology-corporation-dtc2177a`:
   - `2177 bios 1.10.BIN`: 16 KB, checksum valid. It calls itself "ATI-DC100, BIOS V.1.10" (1992).
-  - `2177 firmware 4.10.BIN`: 16 KB, dated June 27 1994. **This dump is incomplete.** It has no program code, only the setup screens' text and the reset jump. The jump goes to `F800:3318`, in the lower half of a 32 KB ROM; in this file, that spot is the middle of a message.
-- **To fix the dump:** read the firmware EPROM again as a 32 KB chip (27C256). The missing code should be in the lower 16 KB.
+  - `2177 firmware 4.10.BIN`: 32 KB, complete since Douglar's new dump of 2026-12-23. Its checksum is valid, and the upper half matches the old 16 KB dump.
+- **The firmware is version 4.21, September 6 1994.** That's what it reports, and what the setup's FIRM-VER line should show. The 4.10 in the file name is probably from the BIOS-VER line, which is fixed text ("4.10, 1994-JUN-27").
+- **It's Tekram's first-generation firmware**, rewritten for the ATronics chip. About 70% of its instructions match the DC-680T's 1.50.
 - **BIOS:** for drives above 1024 cylinders it halves or quarters the cylinders and scales up the heads, so it's ECHS up to about 4096 cylinders (2 GB).
-- **Firmware addressing:** unknown until there's a full dump.
+- **Firmware addressing:** CHS only. The card ignores the LBA bit and always sends CHS to the drives. But it passes the drive's IDENTIFY data on unchanged, so a driver can think LBA works. **Don't use an LBA driver on this card.**
+- **Slow without its own BIOS:** the BIOS uses two special commands (B2h and B3h) that move 32 bits at a time. For the normal read and write commands, the card's CPU rearranges every sector byte by byte. We estimate about 100 KB/s that way, for anything that bypasses the BIOS, such as a Windows 95 or NT disk driver.
+- **"Optimized for" in the setup does something here:** the 33 MHz choices change a chip setting. The DC-680T's 1.50 ignores it. On a 33 MHz bus, pick a 33 MHz line.
+- **Bugs in the original firmware** (found by reading the code and in the emulator, not tried on a card; the full list is in the README of the new ROMs):
+  - **IDENTIFY can destroy data.** The drive's answer is stored over a sector that belongs to the cache. If that part of the cache is waiting to be written, the wrong data goes to the disk. It's the same kind of fault we fixed in the later Tekram ROMs. The DC-680T's 1.50 refuses the command, so it's safe there.
+  - A read can start a second write-back while one is running, because one jump is missing. It's rare, but a write can go wrong. The other first-generation Tekram ROMs have the jump.
+  - With write through on, a write right behind a read can lose a sector.
+  - With hot fix on for drive D and two or more bad sectors, normal reads and writes overwrite the end of the bad-sector list.
+- **Bugs in the original BIOS:**
+  - After a drive change the PC can end up with no disks: whether new drives are kept depends on a leftover value in memory.
+  - With hot fix on for drive D, every start stops with "not initialized", even when it is.
 - **Open question: board revisions.** Whether there were A and B versions of the board isn't settled. Until it is, the DTC names here are plain DTC2177 and DTC2277, for this card and the VL-CACHE+.
 
 ## ATronics VL-CACHE+
@@ -245,7 +257,6 @@ Built on 2026-12-22, in `Tekram\`. `Tekram\README.md` has the files, MD5s, limit
 - **Also sold as the DTC DTC2277.** The Tekram DC-680T was sold under that number too, and is a different card.
 - Douglar's note says it adds serial and parallel ports. **The photo shows only two IDE connectors and floppy**, and no ports on the bracket.
 - **ROMs:** two chips, labeled "VIC41-F" and "VIC41-B" ©1995. The VL-CACHE's have the same labels, ©1994. The Retro Web has no copy.
-- **This card could complete the VL-CACHE's dump:** a full 32 KB read of its VIC41-F chip should have the program code that dump is missing.
 
 ## Promise DC2030
 
